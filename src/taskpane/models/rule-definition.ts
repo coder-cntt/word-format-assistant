@@ -1,11 +1,6 @@
-// import type {
-//   DocumentModel,
-//   DocumentReadResult,
-//   PageSetupSnapshot,
-//   SectionSnapshot,
-//   ParagraphSnapshot,
-// } from "../models/document-model";
 import type { DocumentElementType } from "./document-issue";
+
+export type DocumentProfile = "administrative" | "party" | "military";
 
 export type RuleCategory =
   | "page"
@@ -39,7 +34,7 @@ export interface RuleDefinition {
   category: RuleCategory;
   severity: "error" | "warning" | "info";
 
-  applicableProfiles: string[];
+  applicableProfiles: DocumentProfile[];
   targetElements: DocumentElementType[];
 
   property: string;

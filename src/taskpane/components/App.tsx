@@ -15,10 +15,12 @@ import {
   commandGroups,
   getCommand,
 } from "../commands/command-registry";
-import {
-  readDocumentModel,
-  type DocumentReadResult,
-} from "../services/document-reader";
+
+import { readDocumentModel } from "../services/document-reader";
+
+import type {
+  DocumentReadResult,
+} from "../models/document-model";
 
 interface AppProps {
   title: string;

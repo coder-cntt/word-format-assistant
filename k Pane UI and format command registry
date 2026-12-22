@@ -1,0 +1,369 @@
+warning: in the working copy of 'src/taskpane/commands/command-registry.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/taskpane/components/App.tsx', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/src/taskpane/commands/command-registry.ts b/src/taskpane/commands/command-registry.ts[m
+[1mindex c02255d..8f7f6fe 100644[m
+[1m--- a/src/taskpane/commands/command-registry.ts[m
+[1m+++ b/src/taskpane/commands/command-registry.ts[m
+[36m@@ -1,11 +1,5 @@[m
+[31m-[m
+ export type CommandGroup =[m
+[31m-  | "Văn bản"[m
+[31m-  | "Kiểm tra"[m
+[31m-  | "Hiệu chỉnh"[m
+[31m-  | "Trình bày"[m
+[31m-  | "Cấu trúc"[m
+[31m-  | "Thư viện";[m
+[32m+[m[32m  "Văn bản" | "Kiểm tra" | "Hiệu chỉnh" | "Trình bày" | "Cấu trúc" | "Thư viện";[m
+ [m
+ export interface CommandDefinition {[m
+   id: string;[m
+[36m@@ -26,52 +20,268 @@[m [mexport const commandGroups: CommandGroup[] = [[m
+ [m
+ export const commands: CommandDefinition[] = [[m
+   // Văn bản[m
+[31m-  { id: "VB01", group: "Văn bản", label: "Tạo văn bản mới", description: "Tạo văn bản theo mẫu và bộ quy chuẩn.", implemented: false },[m
+[31m-  { id: "VB02", group: "Văn bản", label: "Chọn loại văn bản", description: "Chọn văn bản hành chính, Đảng hoặc quân đội.", implemented: false },[m
+[31m-  { id: "VB03", group: "Văn bản", label: "Chọn bộ quy chuẩn", description: "Chọn bộ quy tắc áp dụng cho văn bản.", implemented: false },[m
+[31m-  { id: "VB04", group: "Văn bản", label: "Thông tin cơ quan", description: "Thiết lập thông tin cơ quan ban hành.", implemented: false },[m
+[31m-  { id: "VB05", group: "Văn bản", label: "Thông tin người ký", description: "Thiết lập chức danh và thông tin người ký.", implemented: false },[m
+[31m-  { id: "VB06", group: "Văn bản", label: "Hồ sơ văn bản", description: "Quản lý thông tin hồ sơ văn bản.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB01",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Tạo văn bản mới",[m
+[32m+[m[32m    description: "Tạo văn bản theo mẫu và bộ quy chuẩn.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB02",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Chọn loại văn bản",[m
+[32m+[m[32m    description: "Chọn văn bản hành chính, Đảng hoặc quân đội.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB03",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Chọn bộ quy chuẩn",[m
+[32m+[m[32m    description: "Chọn bộ quy tắc áp dụng cho văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB04",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Thông tin cơ quan",[m
+[32m+[m[32m    description: "Thiết lập thông tin cơ quan ban hành.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB05",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Thông tin người ký",[m
+[32m+[m[32m    description: "Thiết lập chức danh và thông tin người ký.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "VB06",[m
+[32m+[m[32m    group: "Văn bản",[m
+[32m+[m[32m    label: "Hồ sơ văn bản",[m
+[32m+[m[32m    description: "Quản lý thông tin hồ sơ văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ [m
+   // Kiểm tra[m
+[31m-  { id: "KT01", group: "Kiểm tra", label: "Kiểm tra toàn văn bản", description: "Kiểm tra toàn bộ nội dung và định dạng.", implemented: false },[m
+[31m-  { id: "KT02", group: "Kiểm tra", label: "Kiểm tra trang hiện tại", description: "Kiểm tra trang đang làm việc.", implemented: false },[m
+[31m-  { id: "KT03", group: "Kiểm tra", label: "Kiểm tra vùng chọn", description: "Kiểm tra phần nội dung được chọn.", implemented: false },[m
+[31m-  { id: "KT04", group: "Kiểm tra", label: "Kiểm tra thể thức", description: "Kiểm tra các thành phần thể thức văn bản.", implemented: false },[m
+[31m-  { id: "KT05", group: "Kiểm tra", label: "Kiểm tra định dạng", description: "Kiểm tra phông chữ, cỡ chữ, căn lề và đoạn.", implemented: false },[m
+[31m-  { id: "KT06", group: "Kiểm tra", label: "Kiểm tra cấu trúc", description: "Kiểm tra bố cục và cấu trúc văn bản.", implemented: false },[m
+[31m-  { id: "KT07", group: "Kiểm tra", label: "Kiểm tra viết hoa", description: "Kiểm tra quy tắc viết hoa.", implemented: false },[m
+[31m-  { id: "KT08", group: "Kiểm tra", label: "Báo cáo lỗi", description: "Tổng hợp các lỗi phát hiện được.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT01",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra toàn văn bản",[m
+[32m+[m[32m    description: "Kiểm tra toàn bộ nội dung và định dạng.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT02",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra trang hiện tại",[m
+[32m+[m[32m    description: "Kiểm tra trang đang làm việc.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT03",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra vùng chọn",[m
+[32m+[m[32m    description: "Kiểm tra phần nội dung được chọn.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT04",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra thể thức",[m
+[32m+[m[32m    description: "Kiểm tra các thành phần thể thức văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT05",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra định dạng",[m
+[32m+[m[32m    description: "Kiểm tra phông chữ, cỡ chữ, căn lề và đoạn.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT06",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra cấu trúc",[m
+[32m+[m[32m    description: "Kiểm tra bố cục và cấu trúc văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT07",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Kiểm tra viết hoa",[m
+[32m+[m[32m    description: "Kiểm tra quy tắc viết hoa.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "KT08",[m
+[32m+[m[32m    group: "Kiểm tra",[m
+[32m+[m[32m    label: "Báo cáo lỗi",[m
+[32m+[m[32m    description: "Tổng hợp các lỗi phát hiện được.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ [m
+   // Hiệu chỉnh[m
+[31m-  { id: "HC01", group: "Hiệu chỉnh", label: "Sửa lỗi đang chọn", description: "Đề xuất sửa lỗi tại vị trí đang chọn.", implemented: false },[m
+[31m-  { id: "HC02", group: "Hiệu chỉnh", label: "Sửa theo nhóm", description: "Đề xuất sửa các lỗi cùng nhóm.", implemented: false },[m
+[31m-  { id: "HC03", group: "Hiệu chỉnh", label: "Sửa toàn bộ lỗi đã duyệt", description: "Áp dụng các thay đổi đã được người dùng duyệt.", implemented: false },[m
+[31m-  { id: "HC04", group: "Hiệu chỉnh", label: "Xem trước thay đổi", description: "Xem nội dung trước khi áp dụng.", implemented: false },[m
+[31m-  { id: "HC05", group: "Hiệu chỉnh", label: "Hoàn tác", description: "Hoàn tác thay đổi đã thực hiện.", implemented: false },[m
+[31m-  { id: "HC06", group: "Hiệu chỉnh", label: "Lịch sử hiệu chỉnh", description: "Xem lịch sử các lần hiệu chỉnh.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC01",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Sửa lỗi đang chọn",[m
+[32m+[m[32m    description: "Đề xuất sửa lỗi tại vị trí đang chọn.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC02",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Sửa theo nhóm",[m
+[32m+[m[32m    description: "Đề xuất sửa các lỗi cùng nhóm.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC03",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Sửa toàn bộ lỗi đã duyệt",[m
+[32m+[m[32m    description: "Áp dụng các thay đổi đã được người dùng duyệt.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC04",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Xem trước thay đổi",[m
+[32m+[m[32m    description: "Xem nội dung trước khi áp dụng.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC05",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Hoàn tác",[m
+[32m+[m[32m    description: "Hoàn tác thay đổi đã thực hiện.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "HC06",[m
+[32m+[m[32m    group: "Hiệu chỉnh",[m
+[32m+[m[32m    label: "Lịch sử hiệu chỉnh",[m
+[32m+[m[32m    description: "Xem lịch sử các lần hiệu chỉnh.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ [m
+   // Trình bày[m
+[31m-  { id: "TB01", group: "Trình bày", label: "Khổ giấy", description: "Thiết lập khổ giấy.", implemented: false },[m
+[31m-  { id: "TB02", group: "Trình bày", label: "Căn lề trang", description: "Thiết lập lề trên, dưới, trái và phải.", implemented: false },[m
+[31m-  { id: "TB03", group: "Trình bày", label: "Phông chữ", description: "Thiết lập phông chữ.", implemented: false },[m
+[31m-  { id: "TB04", group: "Trình bày", label: "Cỡ chữ", description: "Thiết lập cỡ chữ.", implemented: false },[m
+[31m-  { id: "TB05", group: "Trình bày", label: "Định dạng đoạn", description: "Thiết lập căn đoạn, thụt đầu dòng và giãn cách.", implemented: false },[m
+[31m-  { id: "TB06", group: "Trình bày", label: "Header/Footer", description: "Thiết lập đầu trang và chân trang.", implemented: false },[m
+[31m-  { id: "TB07", group: "Trình bày", label: "Định dạng bảng", description: "Thiết lập định dạng bảng.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB01",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Khổ giấy",[m
+[32m+[m[32m    description: "Thiết lập khổ giấy.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB02",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Căn lề trang",[m
+[32m+[m[32m    description: "Thiết lập lề trên, dưới, trái và phải.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB03",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Phông chữ",[m
+[32m+[m[32m    description: "Thiết lập phông chữ.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB04",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Cỡ chữ",[m
+[32m+[m[32m    description: "Thiết lập cỡ chữ.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB05",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Định dạng đoạn",[m
+[32m+[m[32m    description: "Thiết lập căn đoạn, thụt đầu dòng và giãn cách.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB06",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Header/Footer",[m
+[32m+[m[32m    description: "Thiết lập đầu trang và chân trang.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TB07",[m
+[32m+[m[32m    group: "Trình bày",[m
+[32m+[m[32m    label: "Định dạng bảng",[m
+[32m+[m[32m    description: "Thiết lập định dạng bảng.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ [m
+   // Cấu trúc[m
+[31m-  { id: "CT01", group: "Cấu trúc", label: "Đánh số đa cấp", description: "Thiết lập hệ thống đánh số đa cấp.", implemented: false },[m
+[31m-  { id: "CT02", group: "Cấu trúc", label: "Đánh số phần/chương/mục", description: "Quản lý số thứ tự phần, chương và mục.", implemented: false },[m
+[31m-  { id: "CT03", group: "Cấu trúc", label: "Đánh số điều/khoản/điểm", description: "Quản lý số thứ tự điều, khoản và điểm.", implemented: false },[m
+[31m-  { id: "CT04", group: "Cấu trúc", label: "Tạo mục lục", description: "Tạo mục lục tự động.", implemented: false },[m
+[31m-  { id: "CT05", group: "Cấu trúc", label: "Quản lý phụ lục", description: "Quản lý các phụ lục văn bản.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "CT01",[m
+[32m+[m[32m    group: "Cấu trúc",[m
+[32m+[m[32m    label: "Đánh số đa cấp",[m
+[32m+[m[32m    description: "Thiết lập hệ thống đánh số đa cấp.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "CT02",[m
+[32m+[m[32m    group: "Cấu trúc",[m
+[32m+[m[32m    label: "Đánh số phần/chương/mục",[m
+[32m+[m[32m    description: "Quản lý số thứ tự phần, chương và mục.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "CT03",[m
+[32m+[m[32m    group: "Cấu trúc",[m
+[32m+[m[32m    label: "Đánh số điều/khoản/điểm",[m
+[32m+[m[32m    description: "Quản lý số thứ tự điều, khoản và điểm.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "CT04",[m
+[32m+[m[32m    group: "Cấu trúc",[m
+[32m+[m[32m    label: "Tạo mục lục",[m
+[32m+[m[32m    description: "Tạo mục lục tự động.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "CT05",[m
+[32m+[m[32m    group: "Cấu trúc",[m
+[32m+[m[32m    label: "Quản lý phụ lục",[m
+[32m+[m[32m    description: "Quản lý các phụ lục văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ [m
+   // Thư viện[m
+[31m-  { id: "TV01", group: "Thư viện", label: "Thư viện mẫu", description: "Tra cứu và sử dụng mẫu văn bản.", implemented: false },[m
+[31m-  { id: "TV02", group: "Thư viện", label: "Thư viện thành phần", description: "Tra cứu các thành phần văn bản.", implemented: false },[m
+[31m-  { id: "TV03", group: "Thư viện", label: "Tra cứu quy định", description: "Tra cứu căn cứ và quy định áp dụng.", implemented: false },[m
+[31m-  { id: "TV04", group: "Thư viện", label: "Quản lý bộ quy tắc", description: "Quản lý các bộ quy tắc kiểm tra.", implemented: false },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TV01",[m
+[32m+[m[32m    group: "Thư viện",[m
+[32m+[m[32m    label: "Thư viện mẫu",[m
+[32m+[m[32m    description: "Tra cứu và sử dụng mẫu văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TV02",[m
+[32m+[m[32m    group: "Thư viện",[m
+[32m+[m[32m    label: "Thư viện thành phần",[m
+[32m+[m[32m    description: "Tra cứu các thành phần văn bản.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TV03",[m
+[32m+[m[32m    group: "Thư viện",[m
+[32m+[m[32m    label: "Tra cứu quy định",[m
+[32m+[m[32m    description: "Tra cứu căn cứ và quy định áp dụng.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+[32m+[m[32m  {[m
+[32m+[m[32m    id: "TV04",[m
+[32m+[m[32m    group: "Thư viện",[m
+[32m+[m[32m    label: "Quản lý bộ quy tắc",[m
+[32m+[m[32m    description: "Quản lý các bộ quy tắc kiểm tra.",[m
+[32m+[m[32m    implemented: false,[m
+[32m+[m[32m  },[m
+ ];[m
+ [m
+ export function getCommand(id: string | null): CommandDefinition | undefined {[m
+[1mdiff --git a/src/taskpane/components/App.tsx b/src/taskpane/components/App.tsx[m
+[1mindex f75b00d..c7e6280 100644[m
+[1m--- a/src/taskpane/components/App.tsx[m
+[1m+++ b/src/taskpane/components/App.tsx[m
+[36m@@ -2,7 +2,6 @@[m
+ import * as React from "react";[m
+ import {[m
+   Badge,[m
+[31m-  Button,[m
+   Card,[m
+   CardHeader,[m
+   Divider,[m
+[36m@@ -27,15 +26,22 @@[m [mconst useStyles = makeStyles({[m
+     color: tokens.colorNeutralForeground1,[m
+   },[m
+   header: {[m
+[31m-    marginBottom: "20px",[m
+[32m+[m[32m    marginBottom: "24px",[m
+[32m+[m[32m    paddingBottom: "16px",[m
+[32m+[m[32m    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,[m
+   },[m
+   title: {[m
+[32m+[m[32m    display: "block",[m
+     fontSize: "22px",[m
+     fontWeight: 700,[m
+[32m+[m[32m    lineHeight: "30px",[m
+   },[m
+   subtitle: {[m
+[31m-    marginTop: "4px",[m
+[32m+[m[32m    display: "block",[m
+[32m+[m[32m    marginTop: "8px",[m
+     color: tokens.colorNeutralForeground2,[m
+[32m+[m[32m    fontSize: "13px",[m
+[32m+[m[32m    lineHeight: "20px",[m
+   },[m
+   section: {[m
+     marginTop: "18px",[m
+[36m@@ -62,6 +68,7 @@[m [mconst useStyles = makeStyles({[m
+   },[m
+   selected: {[m
+     borderLeft: `4px solid ${tokens.colorBrandStroke1}`,[m
+[32m+[m[32m    backgroundColor: tokens.colorNeutralBackground1,[m
+   },[m
+   notice: {[m
+     marginTop: "16px",[m

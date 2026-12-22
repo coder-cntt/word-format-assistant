@@ -1,46 +1,164 @@
+
 import * as React from "react";
-import Header from "./Header";
-import HeroList, { HeroListItem } from "./HeroList";
-import TextInsertion from "./TextInsertion";
-import { makeStyles } from "@fluentui/react-components";
-import { Ribbon24Regular, LockOpen24Regular, DesignIdeas24Regular } from "@fluentui/react-icons";
-import { insertText } from "../taskpane";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  Divider,
+  makeStyles,
+  Text,
+  tokens,
+} from "@fluentui/react-components";
+import {
+  commands,
+  commandGroups,
+  getCommand,
+} from "../commands/command-registry";
 
 interface AppProps {
   title: string;
+  commandId?: string | null;
 }
 
 const useStyles = makeStyles({
   root: {
-    minHeight: "100vh",
+    padding: "16px",
+    color: tokens.colorNeutralForeground1,
+  },
+  header: {
+    marginBottom: "20px",
+  },
+  title: {
+    fontSize: "22px",
+    fontWeight: 700,
+  },
+  subtitle: {
+    marginTop: "4px",
+    color: tokens.colorNeutralForeground2,
+  },
+  section: {
+    marginTop: "18px",
+  },
+  sectionTitle: {
+    fontSize: "16px",
+    fontWeight: 600,
+    marginBottom: "10px",
+  },
+  command: {
+    padding: "12px",
+    marginBottom: "8px",
+  },
+  commandHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+  },
+  commandDescription: {
+    display: "block",
+    marginTop: "6px",
+    color: tokens.colorNeutralForeground2,
+  },
+  selected: {
+    borderLeft: `4px solid ${tokens.colorBrandStroke1}`,
+  },
+  notice: {
+    marginTop: "16px",
+    padding: "12px",
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: tokens.borderRadiusMedium,
   },
 });
 
-const App: React.FC<AppProps> = (props: AppProps) => {
+const App: React.FC<AppProps> = ({ title, commandId }) => {
   const styles = useStyles();
-  // The list items are static and won't change at runtime,
-  // so this should be an ordinary const, not a part of state.
-  const listItems: HeroListItem[] = [
-    {
-      icon: <Ribbon24Regular />,
-      primaryText: "Achieve more with Office integration",
-    },
-    {
-      icon: <LockOpen24Regular />,
-      primaryText: "Unlock features and functionality",
-    },
-    {
-      icon: <DesignIdeas24Regular />,
-      primaryText: "Create and visualize like a pro",
-    },
-  ];
+  const selectedCommand = getCommand(commandId ?? null);
+
+  const visibleGroups = commandGroups.map((group) => ({
+    group,
+    items: commands.filter((item) => item.group === group),
+  }));
 
   return (
-    <div className={styles.root}>
-      <Header logo="assets/logo-filled.png" title={props.title} message="Welcome" />
-      <HeroList message="Discover what this add-in can do for you today!" items={listItems} />
-      <TextInsertion insertText={insertText} />
-    </div>
+    <main className={styles.root}>
+      <header className={styles.header}>
+        <Text className={styles.title}>{title}</Text>
+        <Text className={styles.subtitle}>
+          Trợ lý kiểm tra và chuẩn hóa văn bản trong Microsoft Word
+        </Text>
+      </header>
+
+      {selectedCommand ? (
+        <Card className={styles.selected}>
+          <CardHeader
+            header={<Text weight="semibold">{selectedCommand.label}</Text>}
+            description={`Mã lệnh: ${selectedCommand.id} · Nhóm: ${selectedCommand.group}`}
+            action={
+              <Badge
+                color={selectedCommand.implemented ? "success" : "warning"}
+              >
+                {selectedCommand.implemented
+                  ? "Đã triển khai"
+                  : "Chưa triển khai"}
+              </Badge>
+            }
+          />
+          <Text>{selectedCommand.description}</Text>
+          {!selectedCommand.implemented && (
+            <div className={styles.notice}>
+              Chức năng này hiện chưa được triển khai. Chưa có thao tác nào
+              được thực hiện trên tài liệu Word.
+            </div>
+          )}
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader
+            header={<Text weight="semibold">Tổng quan</Text>}
+            description="Chọn một lệnh trên Ribbon để mở chức năng tương ứng."
+          />
+          <Text>
+            Hệ thống hiện có {commands.length} lệnh thuộc {commandGroups.length} nhóm.
+          </Text>
+        </Card>
+      )}
+
+      {visibleGroups.map(({ group, items }) => (
+        <section className={styles.section} key={group}>
+          <Text className={styles.sectionTitle}>{group}</Text>
+          <Divider />
+          {items.map((item) => (
+            <Card
+              key={item.id}
+              className={`${styles.command} ${
+                item.id === commandId ? styles.selected : ""
+              }`}
+            >
+              <div className={styles.commandHeader}>
+                <Text weight="semibold">
+                  {item.id} · {item.label}
+                </Text>
+                <Badge color={item.implemented ? "success" : "warning"}>
+                  {item.implemented ? "Đã triển khai" : "Chưa triển khai"}
+                </Badge>
+              </div>
+              <Text className={styles.commandDescription}>
+                {item.description}
+              </Text>
+            </Card>
+          ))}
+        </section>
+      ))}
+
+      <div className={styles.notice}>
+        <Text weight="semibold">Nguyên tắc hiệu chỉnh</Text>
+        <Text>
+          Mọi thay đổi đối với tài liệu chỉ được thực hiện sau khi người dùng
+          xem và xác nhận đề xuất.
+        </Text>
+      </div>
+    </main>
   );
 };
 

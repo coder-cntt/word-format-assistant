@@ -1,84 +1,513 @@
+
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
   <Id>ceb8be7f-04c5-4aeb-8956-39af3c7ae173</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Contoso</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Word Format Assitant"/>
-  <Description DefaultValue="A template to get started."/>
+  <ProviderName>Word Format Assistant</ProviderName>
+  <DefaultLocale>vi-VN</DefaultLocale>
+  <DisplayName DefaultValue="Word Format Assistant"/>
+  <Description DefaultValue="Trợ lý kiểm tra và chuẩn hóa văn bản trong Microsoft Word."/>
   <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://www.contoso.com/help"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-128.png"/>
+  <SupportUrl DefaultValue="https://localhost:3000"/>
+
   <AppDomains>
-    <AppDomain>https://www.contoso.com</AppDomain>
+    <AppDomain>https://localhost:3000</AppDomain>
   </AppDomains>
+
   <Hosts>
     <Host Name="Document"/>
   </Hosts>
+
   <DefaultSettings>
     <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
   </DefaultSettings>
+
   <Permissions>ReadWriteDocument</Permissions>
-  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+
+  <VersionOverrides
+    xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+    xsi:type="VersionOverridesV1_0">
+
     <Hosts>
       <Host xsi:type="Document">
         <DesktopFormFactor>
-          <GetStarted>
-            <Title resid="GetStarted.Title"/>
-            <Description resid="GetStarted.Description"/>
-            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
-          </GetStarted>
-          <FunctionFile resid="Commands.Url"/>
+
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
-            <OfficeTab id="TabHome">
-              <Group id="CommandsGroup">
-                <Label resid="CommandsGroup.Label"/>
+
+            <CustomTab id="WFA.Tab">
+
+              <!-- 1. VĂN BẢN -->
+              <Group id="WFA.Group.VanBan">
+                <Label resid="WFA.Group.VanBan.Label"/>
                 <Icon>
                   <bt:Image size="16" resid="Icon.16x16"/>
                   <bt:Image size="32" resid="Icon.32x32"/>
                   <bt:Image size="80" resid="Icon.80x80"/>
                 </Icon>
-                <Control xsi:type="Button" id="TaskpaneButton">
-                  <Label resid="TaskpaneButton.Label"/>
-                  <Supertip>
-                    <Title resid="TaskpaneButton.Label"/>
-                    <Description resid="TaskpaneButton.Tooltip"/>
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Icon.16x16"/>
-                    <bt:Image size="32" resid="Icon.32x32"/>
-                    <bt:Image size="80" resid="Icon.80x80"/>
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>ButtonId1</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
-                  </Action>
+
+                <Control xsi:type="Button" id="WFA.VB01">
+                  <Label resid="Label.VB01"/>
+                  <Supertip><Title resid="Label.VB01"/><Description resid="Tip.VB01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.VB02">
+                  <Label resid="Label.VB02"/>
+                  <Supertip><Title resid="Label.VB02"/><Description resid="Tip.VB02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.VB03">
+                  <Label resid="Label.VB03"/>
+                  <Supertip><Title resid="Label.VB03"/><Description resid="Tip.VB03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.VB04">
+                  <Label resid="Label.VB04"/>
+                  <Supertip><Title resid="Label.VB04"/><Description resid="Tip.VB04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB04"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.VB05">
+                  <Label resid="Label.VB05"/>
+                  <Supertip><Title resid="Label.VB05"/><Description resid="Tip.VB05"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB05"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.VB06">
+                  <Label resid="Label.VB06"/>
+                  <Supertip><Title resid="Label.VB06"/><Description resid="Tip.VB06"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.VB06"/></Action>
                 </Control>
               </Group>
-            </OfficeTab>
+
+              <!-- 2. KIỂM TRA -->
+              <Group id="WFA.Group.KiemTra">
+                <Label resid="WFA.Group.KiemTra.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+
+                <Control xsi:type="Button" id="WFA.KT01">
+                  <Label resid="Label.KT01"/>
+                  <Supertip><Title resid="Label.KT01"/><Description resid="Tip.KT01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT02">
+                  <Label resid="Label.KT02"/>
+                  <Supertip><Title resid="Label.KT02"/><Description resid="Tip.KT02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT03">
+                  <Label resid="Label.KT03"/>
+                  <Supertip><Title resid="Label.KT03"/><Description resid="Tip.KT03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT04">
+                  <Label resid="Label.KT04"/>
+                  <Supertip><Title resid="Label.KT04"/><Description resid="Tip.KT04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT04"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT05">
+                  <Label resid="Label.KT05"/>
+                  <Supertip><Title resid="Label.KT05"/><Description resid="Tip.KT05"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT05"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT06">
+                  <Label resid="Label.KT06"/>
+                  <Supertip><Title resid="Label.KT06"/><Description resid="Tip.KT06"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT06"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT07">
+                  <Label resid="Label.KT07"/>
+                  <Supertip><Title resid="Label.KT07"/><Description resid="Tip.KT07"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT07"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.KT08">
+                  <Label resid="Label.KT08"/>
+                  <Supertip><Title resid="Label.KT08"/><Description resid="Tip.KT08"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT08"/></Action>
+                </Control>
+              </Group>
+
+              <!-- 3. HIỆU CHỈNH -->
+              <Group id="WFA.Group.HieuChinh">
+                <Label resid="WFA.Group.HieuChinh.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+
+                <Control xsi:type="Button" id="WFA.HC01">
+                  <Label resid="Label.HC01"/>
+                  <Supertip><Title resid="Label.HC01"/><Description resid="Tip.HC01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.HC02">
+                  <Label resid="Label.HC02"/>
+                  <Supertip><Title resid="Label.HC02"/><Description resid="Tip.HC02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.HC03">
+                  <Label resid="Label.HC03"/>
+                  <Supertip><Title resid="Label.HC03"/><Description resid="Tip.HC03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.HC04">
+                  <Label resid="Label.HC04"/>
+                  <Supertip><Title resid="Label.HC04"/><Description resid="Tip.HC04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC04"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.HC05">
+                  <Label resid="Label.HC05"/>
+                  <Supertip><Title resid="Label.HC05"/><Description resid="Tip.HC05"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC05"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.HC06">
+                  <Label resid="Label.HC06"/>
+                  <Supertip><Title resid="Label.HC06"/><Description resid="Tip.HC06"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.HC06"/></Action>
+                </Control>
+              </Group>
+
+              <!-- 4. TRÌNH BÀY -->
+              <Group id="WFA.Group.TrinhBay">
+                <Label resid="WFA.Group.TrinhBay.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+
+                <Control xsi:type="Button" id="WFA.TB01">
+                  <Label resid="Label.TB01"/>
+                  <Supertip><Title resid="Label.TB01"/><Description resid="Tip.TB01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB02">
+                  <Label resid="Label.TB02"/>
+                  <Supertip><Title resid="Label.TB02"/><Description resid="Tip.TB02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB03">
+                  <Label resid="Label.TB03"/>
+                  <Supertip><Title resid="Label.TB03"/><Description resid="Tip.TB03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB04">
+                  <Label resid="Label.TB04"/>
+                  <Supertip><Title resid="Label.TB04"/><Description resid="Tip.TB04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB04"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB05">
+                  <Label resid="Label.TB05"/>
+                  <Supertip><Title resid="Label.TB05"/><Description resid="Tip.TB05"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB05"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB06">
+                  <Label resid="Label.TB06"/>
+                  <Supertip><Title resid="Label.TB06"/><Description resid="Tip.TB06"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB06"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TB07">
+                  <Label resid="Label.TB07"/>
+                  <Supertip><Title resid="Label.TB07"/><Description resid="Tip.TB07"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TB07"/></Action>
+                </Control>
+              </Group>
+
+              <!-- 5. CẤU TRÚC -->
+              <Group id="WFA.Group.CauTruc">
+                <Label resid="WFA.Group.CauTruc.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+
+                <Control xsi:type="Button" id="WFA.CT01">
+                  <Label resid="Label.CT01"/>
+                  <Supertip><Title resid="Label.CT01"/><Description resid="Tip.CT01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.CT01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.CT02">
+                  <Label resid="Label.CT02"/>
+                  <Supertip><Title resid="Label.CT02"/><Description resid="Tip.CT02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.CT02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.CT03">
+                  <Label resid="Label.CT03"/>
+                  <Supertip><Title resid="Label.CT03"/><Description resid="Tip.CT03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.CT03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.CT04">
+                  <Label resid="Label.CT04"/>
+                  <Supertip><Title resid="Label.CT04"/><Description resid="Tip.CT04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.CT04"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.CT05">
+                  <Label resid="Label.CT05"/>
+                  <Supertip><Title resid="Label.CT05"/><Description resid="Tip.CT05"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.CT05"/></Action>
+                </Control>
+              </Group>
+
+              <!-- 6. THƯ VIỆN -->
+              <Group id="WFA.Group.ThuVien">
+                <Label resid="WFA.Group.ThuVien.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+
+                <Control xsi:type="Button" id="WFA.TV01">
+                  <Label resid="Label.TV01"/>
+                  <Supertip><Title resid="Label.TV01"/><Description resid="Tip.TV01"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TV01"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TV02">
+                  <Label resid="Label.TV02"/>
+                  <Supertip><Title resid="Label.TV02"/><Description resid="Tip.TV02"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TV02"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TV03">
+                  <Label resid="Label.TV03"/>
+                  <Supertip><Title resid="Label.TV03"/><Description resid="Tip.TV03"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TV03"/></Action>
+                </Control>
+
+                <Control xsi:type="Button" id="WFA.TV04">
+                  <Label resid="Label.TV04"/>
+                  <Supertip><Title resid="Label.TV04"/><Description resid="Tip.TV04"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.TV04"/></Action>
+                </Control>
+              </Group>
+              
+              <Label resid="WFA.Tab.Label"/>
+            </CustomTab>
           </ExtensionPoint>
         </DesktopFormFactor>
       </Host>
     </Hosts>
+
     <Resources>
       <bt:Images>
         <bt:Image id="Icon.16x16" DefaultValue="https://localhost:3000/assets/icon-16.png"/>
         <bt:Image id="Icon.32x32" DefaultValue="https://localhost:3000/assets/icon-32.png"/>
         <bt:Image id="Icon.80x80" DefaultValue="https://localhost:3000/assets/icon-80.png"/>
       </bt:Images>
+
       <bt:Urls>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
-        <bt:Url id="Commands.Url" DefaultValue="https://localhost:3000/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
+        <bt:Url id="Url.VB01" DefaultValue="https://localhost:3000/taskpane.html?command=VB01"/>
+        <bt:Url id="Url.VB02" DefaultValue="https://localhost:3000/taskpane.html?command=VB02"/>
+        <bt:Url id="Url.VB03" DefaultValue="https://localhost:3000/taskpane.html?command=VB03"/>
+        <bt:Url id="Url.VB04" DefaultValue="https://localhost:3000/taskpane.html?command=VB04"/>
+        <bt:Url id="Url.VB05" DefaultValue="https://localhost:3000/taskpane.html?command=VB05"/>
+        <bt:Url id="Url.VB06" DefaultValue="https://localhost:3000/taskpane.html?command=VB06"/>
+
+        <bt:Url id="Url.KT01" DefaultValue="https://localhost:3000/taskpane.html?command=KT01"/>
+        <bt:Url id="Url.KT02" DefaultValue="https://localhost:3000/taskpane.html?command=KT02"/>
+        <bt:Url id="Url.KT03" DefaultValue="https://localhost:3000/taskpane.html?command=KT03"/>
+        <bt:Url id="Url.KT04" DefaultValue="https://localhost:3000/taskpane.html?command=KT04"/>
+        <bt:Url id="Url.KT05" DefaultValue="https://localhost:3000/taskpane.html?command=KT05"/>
+        <bt:Url id="Url.KT06" DefaultValue="https://localhost:3000/taskpane.html?command=KT06"/>
+        <bt:Url id="Url.KT07" DefaultValue="https://localhost:3000/taskpane.html?command=KT07"/>
+        <bt:Url id="Url.KT08" DefaultValue="https://localhost:3000/taskpane.html?command=KT08"/>
+
+        <bt:Url id="Url.HC01" DefaultValue="https://localhost:3000/taskpane.html?command=HC01"/>
+        <bt:Url id="Url.HC02" DefaultValue="https://localhost:3000/taskpane.html?command=HC02"/>
+        <bt:Url id="Url.HC03" DefaultValue="https://localhost:3000/taskpane.html?command=HC03"/>
+        <bt:Url id="Url.HC04" DefaultValue="https://localhost:3000/taskpane.html?command=HC04"/>
+        <bt:Url id="Url.HC05" DefaultValue="https://localhost:3000/taskpane.html?command=HC05"/>
+        <bt:Url id="Url.HC06" DefaultValue="https://localhost:3000/taskpane.html?command=HC06"/>
+
+        <bt:Url id="Url.TB01" DefaultValue="https://localhost:3000/taskpane.html?command=TB01"/>
+        <bt:Url id="Url.TB02" DefaultValue="https://localhost:3000/taskpane.html?command=TB02"/>
+        <bt:Url id="Url.TB03" DefaultValue="https://localhost:3000/taskpane.html?command=TB03"/>
+        <bt:Url id="Url.TB04" DefaultValue="https://localhost:3000/taskpane.html?command=TB04"/>
+        <bt:Url id="Url.TB05" DefaultValue="https://localhost:3000/taskpane.html?command=TB05"/>
+        <bt:Url id="Url.TB06" DefaultValue="https://localhost:3000/taskpane.html?command=TB06"/>
+        <bt:Url id="Url.TB07" DefaultValue="https://localhost:3000/taskpane.html?command=TB07"/>
+
+        <bt:Url id="Url.CT01" DefaultValue="https://localhost:3000/taskpane.html?command=CT01"/>
+        <bt:Url id="Url.CT02" DefaultValue="https://localhost:3000/taskpane.html?command=CT02"/>
+        <bt:Url id="Url.CT03" DefaultValue="https://localhost:3000/taskpane.html?command=CT03"/>
+        <bt:Url id="Url.CT04" DefaultValue="https://localhost:3000/taskpane.html?command=CT04"/>
+        <bt:Url id="Url.CT05" DefaultValue="https://localhost:3000/taskpane.html?command=CT05"/>
+
+        <bt:Url id="Url.TV01" DefaultValue="https://localhost:3000/taskpane.html?command=TV01"/>
+        <bt:Url id="Url.TV02" DefaultValue="https://localhost:3000/taskpane.html?command=TV02"/>
+        <bt:Url id="Url.TV03" DefaultValue="https://localhost:3000/taskpane.html?command=TV03"/>
+        <bt:Url id="Url.TV04" DefaultValue="https://localhost:3000/taskpane.html?command=TV04"/>
       </bt:Urls>
+
       <bt:ShortStrings>
-        <bt:String id="GetStarted.Title" DefaultValue="Get started with your sample add-in!"/>
-        <bt:String id="CommandsGroup.Label" DefaultValue="Commands Group"/>
-        <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
+        <bt:String id="WFA.Tab.Label" DefaultValue="WORD FORMAT ASSISTANT"/>
+
+        <bt:String id="WFA.Group.VanBan.Label" DefaultValue="Văn bản"/>
+        <bt:String id="WFA.Group.KiemTra.Label" DefaultValue="Kiểm tra"/>
+        <bt:String id="WFA.Group.HieuChinh.Label" DefaultValue="Hiệu chỉnh"/>
+        <bt:String id="WFA.Group.TrinhBay.Label" DefaultValue="Trình bày"/>
+        <bt:String id="WFA.Group.CauTruc.Label" DefaultValue="Cấu trúc"/>
+        <bt:String id="WFA.Group.ThuVien.Label" DefaultValue="Thư viện"/>
+
+        <bt:String id="Label.VB01" DefaultValue="Tạo văn bản mới"/>
+        <bt:String id="Label.VB02" DefaultValue="Chọn loại văn bản"/>
+        <bt:String id="Label.VB03" DefaultValue="Chọn bộ quy chuẩn"/>
+        <bt:String id="Label.VB04" DefaultValue="Thông tin cơ quan"/>
+        <bt:String id="Label.VB05" DefaultValue="Thông tin người ký"/>
+        <bt:String id="Label.VB06" DefaultValue="Hồ sơ văn bản"/>
+
+        <bt:String id="Label.KT01" DefaultValue="Kiểm tra toàn văn bản"/>
+        <bt:String id="Label.KT02" DefaultValue="Kiểm tra trang hiện tại"/>
+        <bt:String id="Label.KT03" DefaultValue="Kiểm tra vùng chọn"/>
+        <bt:String id="Label.KT04" DefaultValue="Kiểm tra thể thức"/>
+        <bt:String id="Label.KT05" DefaultValue="Kiểm tra định dạng"/>
+        <bt:String id="Label.KT06" DefaultValue="Kiểm tra cấu trúc"/>
+        <bt:String id="Label.KT07" DefaultValue="Kiểm tra viết hoa"/>
+        <bt:String id="Label.KT08" DefaultValue="Báo cáo lỗi"/>
+
+        <bt:String id="Label.HC01" DefaultValue="Sửa lỗi đang chọn"/>
+        <bt:String id="Label.HC02" DefaultValue="Sửa theo nhóm"/>
+        <bt:String id="Label.HC03" DefaultValue="Sửa lỗi đã duyệt"/>
+        <bt:String id="Label.HC04" DefaultValue="Xem trước thay đổi"/>
+        <bt:String id="Label.HC05" DefaultValue="Hoàn tác"/>
+        <bt:String id="Label.HC06" DefaultValue="Lịch sử hiệu chỉnh"/>
+
+        <bt:String id="Label.TB01" DefaultValue="Khổ giấy"/>
+        <bt:String id="Label.TB02" DefaultValue="Căn lề trang"/>
+        <bt:String id="Label.TB03" DefaultValue="Phông chữ"/>
+        <bt:String id="Label.TB04" DefaultValue="Cỡ chữ"/>
+        <bt:String id="Label.TB05" DefaultValue="Định dạng đoạn"/>
+        <bt:String id="Label.TB06" DefaultValue="Header/Footer"/>
+        <bt:String id="Label.TB07" DefaultValue="Định dạng bảng"/>
+
+        <bt:String id="Label.CT01" DefaultValue="Đánh số đa cấp"/>
+        <bt:String id="Label.CT02" DefaultValue="Đánh số phần/chương/mục"/>
+        <bt:String id="Label.CT03" DefaultValue="Đánh số điều/khoản/điểm"/>
+        <bt:String id="Label.CT04" DefaultValue="Tạo mục lục"/>
+        <bt:String id="Label.CT05" DefaultValue="Quản lý phụ lục"/>
+
+        <bt:String id="Label.TV01" DefaultValue="Thư viện mẫu"/>
+        <bt:String id="Label.TV02" DefaultValue="Thư viện thành phần"/>
+        <bt:String id="Label.TV03" DefaultValue="Tra cứu quy định"/>
+        <bt:String id="Label.TV04" DefaultValue="Quản lý bộ quy tắc"/>
       </bt:ShortStrings>
+
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="Your sample add-in loaded successfully. Go to the HOME tab and click the 'Show Task Pane' button to get started."/>
-        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Click to Show a Task Pane"/>
+        <bt:String id="Tip.VB01" DefaultValue="Tạo văn bản mới từ mẫu phù hợp."/>
+        <bt:String id="Tip.VB02" DefaultValue="Chọn loại văn bản cần soạn thảo."/>
+        <bt:String id="Tip.VB03" DefaultValue="Chọn bộ quy chuẩn trình bày văn bản."/>
+        <bt:String id="Tip.VB04" DefaultValue="Thiết lập thông tin cơ quan ban hành."/>
+        <bt:String id="Tip.VB05" DefaultValue="Thiết lập chức danh và người ký."/>
+        <bt:String id="Tip.VB06" DefaultValue="Quản lý hồ sơ và thông tin văn bản."/>
+
+        <bt:String id="Tip.KT01" DefaultValue="Kiểm tra toàn bộ văn bản đang mở."/>
+        <bt:String id="Tip.KT02" DefaultValue="Kiểm tra nội dung trang hiện tại."/>
+        <bt:String id="Tip.KT03" DefaultValue="Kiểm tra phần nội dung đang chọn."/>
+        <bt:String id="Tip.KT04" DefaultValue="Kiểm tra thể thức theo bộ quy chuẩn."/>
+        <bt:String id="Tip.KT05" DefaultValue="Kiểm tra phông chữ, cỡ chữ, đoạn và căn lề."/>
+        <bt:String id="Tip.KT06" DefaultValue="Kiểm tra cấu trúc và bố cục văn bản."/>
+        <bt:String id="Tip.KT07" DefaultValue="Kiểm tra quy tắc viết hoa."/>
+        <bt:String id="Tip.KT08" DefaultValue="Xem báo cáo các lỗi phát hiện được."/>
+
+        <bt:String id="Tip.HC01" DefaultValue="Đề xuất sửa lỗi tại vị trí đang chọn."/>
+        <bt:String id="Tip.HC02" DefaultValue="Đề xuất sửa các lỗi cùng nhóm."/>
+        <bt:String id="Tip.HC03" DefaultValue="Áp dụng các thay đổi đã được duyệt."/>
+        <bt:String id="Tip.HC04" DefaultValue="Xem trước nội dung trước khi áp dụng."/>
+        <bt:String id="Tip.HC05" DefaultValue="Hoàn tác thay đổi đã thực hiện."/>
+        <bt:String id="Tip.HC06" DefaultValue="Xem lịch sử các lần hiệu chỉnh."/>
+
+        <bt:String id="Tip.TB01" DefaultValue="Thiết lập khổ giấy cho văn bản."/>
+        <bt:String id="Tip.TB02" DefaultValue="Thiết lập lề trên, dưới, trái và phải."/>
+        <bt:String id="Tip.TB03" DefaultValue="Thiết lập phông chữ văn bản."/>
+        <bt:String id="Tip.TB04" DefaultValue="Thiết lập cỡ chữ văn bản."/>
+        <bt:String id="Tip.TB05" DefaultValue="Thiết lập căn lề và giãn cách đoạn."/>
+        <bt:String id="Tip.TB06" DefaultValue="Thiết lập đầu trang và chân trang."/>
+        <bt:String id="Tip.TB07" DefaultValue="Thiết lập định dạng bảng."/>
+
+        <bt:String id="Tip.CT01" DefaultValue="Thiết lập hệ thống đánh số đa cấp."/>
+        <bt:String id="Tip.CT02" DefaultValue="Quản lý đánh số phần, chương và mục."/>
+        <bt:String id="Tip.CT03" DefaultValue="Quản lý đánh số điều, khoản và điểm."/>
+        <bt:String id="Tip.CT04" DefaultValue="Tạo mục lục tự động."/>
+        <bt:String id="Tip.CT05" DefaultValue="Quản lý các phụ lục văn bản."/>
+
+        <bt:String id="Tip.TV01" DefaultValue="Tra cứu và sử dụng mẫu văn bản."/>
+        <bt:String id="Tip.TV02" DefaultValue="Tra cứu các thành phần văn bản."/>
+        <bt:String id="Tip.TV03" DefaultValue="Tra cứu căn cứ và quy định áp dụng."/>
+        <bt:String id="Tip.TV04" DefaultValue="Quản lý các bộ quy tắc kiểm tra."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

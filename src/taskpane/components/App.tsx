@@ -2,7 +2,6 @@
 import * as React from "react";
 import {
   Badge,
-  Button,
   Card,
   CardHeader,
   Divider,
@@ -27,15 +26,22 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
   },
   header: {
-    marginBottom: "20px",
+    marginBottom: "24px",
+    paddingBottom: "16px",
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
   },
   title: {
+    display: "block",
     fontSize: "22px",
     fontWeight: 700,
+    lineHeight: "30px",
   },
   subtitle: {
-    marginTop: "4px",
+    display: "block",
+    marginTop: "8px",
     color: tokens.colorNeutralForeground2,
+    fontSize: "13px",
+    lineHeight: "20px",
   },
   section: {
     marginTop: "18px",
@@ -62,6 +68,7 @@ const useStyles = makeStyles({
   },
   selected: {
     borderLeft: `4px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   notice: {
     marginTop: "16px",

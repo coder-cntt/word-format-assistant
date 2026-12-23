@@ -98,3 +98,17 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
     };
   });
 }
+
+export async function readDocumentText(): Promise<string[]> {
+  return Word.run(async (context) => {
+    const paragraphs = context.document.body.paragraphs;
+
+    paragraphs.load("items/text");
+
+    await context.sync();
+
+    return paragraphs.items
+      .map((paragraph) => paragraph.text)
+      .filter((text) => text.trim().length > 0);
+  });
+}

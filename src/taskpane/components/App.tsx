@@ -10,9 +10,9 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { commands, commandGroups, getCommand } from "../commands/command-registry";
-
-import { readDocumentModel } from "../services/document-reader";
-
+import { readDocumentModel, readDocumentText } from "../services/document-reader";
+import { checkDocumentSpelling } from "../services/spelling-orchestrator";
+import type { DocumentSpellingResult } from "../services/spelling-orchestrator";
 import type { DocumentReadResult } from "../models/document-model";
 
 interface AppProps {
@@ -124,7 +124,9 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [isReading, setIsReading] = React.useState(false);
   const [readResult, setReadResult] = React.useState<DocumentReadResult | null>(null);
   const [readError, setReadError] = React.useState<string | null>(null);
-
+  const [isCheckingSpelling, setIsCheckingSpelling] = React.useState(false);
+  const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
+  const [spellingError, setSpellingError] = React.useState<string | null>(null);
   const visibleGroups = commandGroups.map((group) => ({
     group,
     items: commands.filter((item) => item.group === group),
@@ -144,6 +146,29 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       setReadError(message);
     } finally {
       setIsReading(false);
+    }
+  };
+
+  const handleCheckSpelling = async () => {
+    setIsCheckingSpelling(true);
+    setSpellingResult(null);
+    setSpellingError(null);
+
+    try {
+      const paragraphs = await readDocumentText();
+
+      const result = checkDocumentSpelling(
+        paragraphs.map((text, index) => ({
+          paragraphNumber: index + 1,
+          text,
+        }))
+      );
+
+      setSpellingResult(result);
+    } catch (error) {
+      setSpellingError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsCheckingSpelling(false);
     }
   };
 
@@ -295,6 +320,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
           {selectedCommand.id === "KT04" ? (
             <div className={styles.notice}>
               <Text weight="semibold">Đọc thông tin tài liệu</Text>
+
               <Text className={styles.resultLine}>
                 Đọc cấu hình trang và định dạng đoạn văn từ tài liệu Word đang mở. Chức năng hiện
                 chỉ đọc, không sửa tài liệu.
@@ -317,49 +343,78 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
             </div>
           ) : selectedCommand.id === "KT09" ? (
             <div className={styles.notice}>
-              <Text weight="semibold">Trợ lý kiểm tra chính tả bằng AI</Text>
+              <Text weight="semibold">Kiểm tra chính tả văn bản</Text>
 
               <Text className={styles.resultLine}>
-                Phát hiện lỗi chính tả trong nội dung văn bản và đề xuất cách viết đúng.
+                Đọc nội dung văn bản Word và rà soát sơ bộ bằng từ điển. Chức năng không kiểm tra
+                thể thức văn bản.
               </Text>
 
-              <Divider />
-
-              <Text weight="semibold" className={styles.resultLine}>
-                Phạm vi chức năng
-              </Text>
-
-              <Text className={styles.resultLine}>- Phát hiện từ có khả năng viết sai.</Text>
-
-              <Text className={styles.resultLine}>
-                - Đề xuất cách viết đúng bằng mô hình AI chạy cục bộ.
-              </Text>
-
-              <Text className={styles.resultLine}>
-                - Hiển thị nội dung gốc và nội dung đề xuất.
-              </Text>
-
-              <Text className={styles.resultLine}>
-                - Người dùng xem xét và chấp nhận từng đề xuất.
-              </Text>
-
-              <Divider />
-
-              <Badge color="warning">Chưa kết nối mô hình AI</Badge>
-
-              <Text className={styles.resultLine}>
-                Chức năng hiện đang trong giai đoạn xây dựng. Chưa có nội dung nào được gửi ra bên
-                ngoài hoặc tự động sửa trong tài liệu Word.
-              </Text>
-            </div>
-          ) : (
-            !selectedCommand.implemented && (
-              <div className={styles.notice}>
-                Chức năng này hiện chưa được triển khai. Chưa có thao tác nào được thực hiện trên
-                tài liệu Word.
+              <div style={{ marginTop: "12px" }}>
+                <Button
+                  appearance="primary"
+                  onClick={handleCheckSpelling}
+                  disabled={isCheckingSpelling}
+                >
+                  {isCheckingSpelling ? "Đang kiểm tra..." : "Kiểm tra chính tả"}
+                </Button>
               </div>
-            )
-          )}
+
+              {spellingError && (
+                <div className={styles.notice}>
+                  <Badge color="danger">Kiểm tra thất bại</Badge>
+                  <Text className={styles.resultLine}>{spellingError}</Text>
+                </div>
+              )}
+
+              {spellingResult && (
+                <div className={styles.result}>
+                  <Badge color="success">Đã hoàn tất rà soát sơ bộ</Badge>
+
+                  <Text className={styles.resultLine}>
+                    Số đoạn văn: {spellingResult.paragraphCount}
+                  </Text>
+
+                  <Text className={styles.resultLine}>
+                    Số từ được nhận diện: {spellingResult.totalWords}
+                  </Text>
+
+                  <Text className={styles.resultLine}>
+                    Số từ đã đối chiếu: {spellingResult.checkedWords}
+                  </Text>
+
+                  <Text className={styles.resultTitle}>
+                    Các từ chưa nhận diện: {spellingResult.issues.length}
+                  </Text>
+
+                  {spellingResult.issues.length === 0 ? (
+                    <Text className={styles.resultLine}>
+                      Không phát hiện từ chưa có trong từ điển hiện tại.
+                    </Text>
+                  ) : (
+                    spellingResult.issues.map((issue) => (
+                      <Card key={issue.id} className={styles.resultCard}>
+                        <Badge color="warning">Cần xem xét</Badge>
+
+                        <Text className={styles.resultLine}>Đoạn văn: {issue.paragraphNumber}</Text>
+
+                        <Text weight="semibold" className={styles.resultLine}>
+                          {issue.originalWord}
+                        </Text>
+
+                        <Text className={styles.resultLine}>{issue.message}</Text>
+                      </Card>
+                    ))
+                  )}
+
+                  <div className={styles.notice}>
+                    Đây là kết quả đối chiếu từ điển sơ bộ, không phải kết luận lỗi chính tả. AI cục
+                    bộ và chức năng đề xuất sửa chưa được kết nối. Văn bản Word chưa bị thay đổi.
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : null}
         </Card>
       ) : (
         <Card>

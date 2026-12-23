@@ -184,14 +184,57 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       const result = await applySpellingSuggestion(issue);
 
       if (result.success) {
-        setSpellingResult((current) =>
-          current
-            ? {
-                ...current,
-                issues: current.issues.filter((item) => item.id !== issue.id),
-              }
-            : current
+        if (result.updatedParagraphText !== undefined) {
+          const delta =
+            issue.replacement.length - issue.originalWord.length;
+
+          const acceptedStart = issue.start;
+          const acceptedEnd = issue.start + issue.length;
+
+          setSpellingResult((current) =>
+            current
+              ? {
+                  ...current,
+                  issues: current.issues
+                    .filter((item) => item.id !== issue.id)
+                    .filter((item) => {
+                      // Chỉ xử lý các đề xuất thuộc cùng đoạn văn.
+                      if (item.paragraphNumber !== issue.paragraphNumber) {
+                        return true;
+                      }
+
+                      // Loại bỏ đề xuất bị chồng lấn với phần vừa sửa.
+                      const itemEnd = item.start + item.length;
+                      const overlaps =
+                        item.start < acceptedEnd &&
+                        itemEnd > acceptedStart;
+
+                      return !overlaps;
+                    })
+                    .map((item) => {
+                      if (item.paragraphNumber !== issue.paragraphNumber) {
+                        return item;
+                      }
+
+                      return {
+                        ...item,
+                        start:
+                          item.start > acceptedStart
+                            ? item.start + delta
+                            : item.start,
+                        paragraphText: result.updatedParagraphText!,
+                      };
+                    }),
+                }
+              : current
+          );
+        }
+
+        setSpellingActionMessage(
+          `${result.message} Các đề xuất khác trong cùng đoạn đã được ẩn. Hãy kiểm tra lại chính tả để nhận đề xuất mới.`
         );
+      } else {
+        setSpellingActionMessage(result.message);
       }
 
       setSpellingActionMessage(result.message);
@@ -462,14 +505,14 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                       </Card>
                     ))
                   )}
-                  
+
                   {spellingActionMessage && (
                     <div className={styles.notice}>
                       <Text className={styles.resultLine}>{spellingActionMessage}</Text>
                     </div>
                   )}
                   <div className={styles.notice}>
-                    Các đề xuất được tạo bởi mô hình AI cục bộ. Người dùng cần xem xét trước khi quyết định sửa. Văn bản Word chưa bị thay đổi.
+                    Các đề xuất được tạo bởi mô hình AI cục bộ. Người dùng cần xem xét trước khi quyết định sửa. Chỉ những nội dung được người dùng chấp nhận mới được thay đổi.
                   </div>
                 </div>
               )}

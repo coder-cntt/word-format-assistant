@@ -6,6 +6,38 @@ import type { DocumentSpellingIssue } from "./spelling-orchestrator";
 export interface ApplySpellingResult {
   success: boolean;
   message: string;
+  updatedParagraphText?: string;
+}
+
+function isWordCharacter(value: string | undefined): boolean {
+  return value !== undefined && /[\p{L}\p{N}_]/u.test(value);
+}
+
+function findWholeWordOccurrenceIndexes(
+  text: string,
+  word: string
+): number[] {
+  const indexes: number[] = [];
+  let searchFrom = 0;
+
+  while (searchFrom < text.length) {
+    const index = text.indexOf(word, searchFrom);
+
+    if (index === -1) {
+      break;
+    }
+
+    const before = index > 0 ? text[index - 1] : undefined;
+    const after = text[index + word.length];
+
+    if (!isWordCharacter(before) && !isWordCharacter(after)) {
+      indexes.push(index);
+    }
+
+    searchFrom = index + word.length;
+  }
+
+  return indexes;
 }
 
 export async function applySpellingSuggestion(
@@ -31,39 +63,44 @@ export async function applySpellingSuggestion(
       }
 
       const currentParagraph = paragraphs.items[paragraphIndex];
-      const previousParagraph =
-        paragraphIndex > 0
-          ? paragraphs.items[paragraphIndex - 1]
-          : null;
-      const nextParagraph =
-        paragraphIndex < paragraphs.items.length - 1
-          ? paragraphs.items[paragraphIndex + 1]
-          : null;
+      const currentText = currentParagraph.text;
 
-      if (currentParagraph.text !== issue.paragraphText) {
+      // Chỉ tiếp tục nếu đoạn văn vẫn khớp với phiên bản
+      // mới nhất được quản lý trong danh sách đề xuất.
+      if (currentText !== issue.paragraphText) {
         return {
           success: false,
           message:
-            "Đoạn văn đã thay đổi. Vui lòng kiểm tra chính tả lại.",
+            "Nội dung đoạn văn đã thay đổi ngoài dự kiến. Vui lòng kiểm tra chính tả lại.",
         };
       }
 
-      const currentPreviousText = previousParagraph
-        ? previousParagraph.text
-        : null;
+      // Xác định đúng vị trí từ sai dựa trên offset hiện tại.
+      const actualText = currentText.slice(
+        issue.start,
+        issue.start + issue.length
+      );
 
-      const currentNextText = nextParagraph
-        ? nextParagraph.text
-        : null;
-
-      if (
-        currentPreviousText !== issue.previousParagraphText ||
-        currentNextText !== issue.nextParagraphText
-      ) {
+      if (actualText !== issue.originalWord) {
         return {
           success: false,
           message:
-            "Ngữ cảnh đoạn văn đã thay đổi. Không thực hiện sửa để tránh nhầm vị trí.",
+            "Từ tại vị trí đề xuất không còn khớp. Không thực hiện sửa.",
+        };
+      }
+
+      // Tìm các lần xuất hiện đúng từ độc lập trong đoạn.
+      const occurrences = findWholeWordOccurrenceIndexes(
+        currentText,
+        issue.originalWord
+      );
+
+      const occurrenceIndex = occurrences.indexOf(issue.start);
+
+      if (occurrenceIndex === -1) {
+        return {
+          success: false,
+          message: "Không xác định được vị trí chính xác của từ cần sửa.",
         };
       }
 
@@ -75,21 +112,23 @@ export async function applySpellingSuggestion(
       matches.load("items/text");
       await context.sync();
 
-      if (matches.items.length !== 1) {
+      if (
+        matches.items.length !== occurrences.length ||
+        occurrenceIndex >= matches.items.length
+      ) {
         return {
           success: false,
           message:
-            "Không tìm thấy duy nhất một vị trí khớp với từ cần sửa. Không có nội dung nào bị thay đổi.",
+            "Số vị trí khớp trong Word không thống nhất với văn bản. Không thực hiện sửa.",
         };
       }
 
-      const matchedRange = matches.items[0];
+      const matchedRange = matches.items[occurrenceIndex];
 
       if (matchedRange.text !== issue.originalWord) {
         return {
           success: false,
-          message:
-            "Nội dung tại vị trí cần sửa không còn khớp với đề xuất AI.",
+          message: "Nội dung từ cần sửa không còn khớp với đề xuất AI.",
         };
       }
 
@@ -100,16 +139,21 @@ export async function applySpellingSuggestion(
 
       await context.sync();
 
+      // Đọc lại đoạn văn sau khi thay thế để cập nhật
+      // vị trí các đề xuất còn lại.
+      currentParagraph.load("text");
+      await context.sync();
+
       return {
         success: true,
         message: `Đã thay "${issue.originalWord}" bằng "${issue.replacement}".`,
+        updatedParagraphText: currentParagraph.text,
       };
     });
   } catch (error) {
     return {
       success: false,
-      message:
-        error instanceof Error ? error.message : String(error),
+      message: error instanceof Error ? error.message : String(error),
     };
   }
 }

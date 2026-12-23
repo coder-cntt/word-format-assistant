@@ -11,7 +11,7 @@ export interface AiSpellingResult {
   suggestions: AiSpellingSuggestion[];
 }
 
-const AI_SERVICE_URL = "http://127.0.0.1:8765";
+const AI_SERVICE_URL = "http://127.0.0.1:8000";
 
 export async function checkSpellingWithAI(
   text: string

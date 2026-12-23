@@ -37,7 +37,7 @@
     <Hosts>
       <Host xsi:type="Document">
         <DesktopFormFactor>
-
+          <FunctionFile resid="Url.Commands"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
 
             <CustomTab id="WFA.Tab">
@@ -170,9 +170,8 @@
                     <bt:Image size="32" resid="Icon.32x32"/>
                     <bt:Image size="80" resid="Icon.80x80"/>
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>WFA.TaskPane</TaskpaneId>
-                    <SourceLocation resid="Url.KT09"/>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>checkSpellingCommand</FunctionName>
                   </Action>
                 </Control>
               </Group>
@@ -375,6 +374,8 @@
             </CustomTab>
           </ExtensionPoint>
         </DesktopFormFactor>
+
+
       </Host>
     </Hosts>
 
@@ -386,6 +387,7 @@
       </bt:Images>
 
       <bt:Urls>
+        <bt:Url id="Url.Commands" DefaultValue="https://localhost:3000/commands.html"/>
         <bt:Url id="Url.VB01" DefaultValue="https://localhost:3000/taskpane.html?command=VB01"/>
         <bt:Url id="Url.VB02" DefaultValue="https://localhost:3000/taskpane.html?command=VB02"/>
         <bt:Url id="Url.VB03" DefaultValue="https://localhost:3000/taskpane.html?command=VB03"/>
@@ -456,6 +458,8 @@
         <bt:String id="Label.KT07" DefaultValue="Kiểm tra viết hoa"/>
         <bt:String id="Label.KT08" DefaultValue="Báo cáo lỗi"/>
         <bt:String id="Label.KT09" DefaultValue="Kiểm tra chính tả AI"/>
+        <bt:String id="KT09.Branding" DefaultValue="Word Format Assistant"/>
+        <bt:String id="KT09.PopupTitle" DefaultValue="Đề xuất chính tả"/>
 
         <bt:String id="Label.HC01" DefaultValue="Sửa lỗi đang chọn"/>
         <bt:String id="Label.HC02" DefaultValue="Sửa theo nhóm"/>
@@ -501,7 +505,8 @@
         <bt:String id="Tip.KT07" DefaultValue="Kiểm tra quy tắc viết hoa."/>
         <bt:String id="Tip.KT08" DefaultValue="Xem báo cáo các lỗi phát hiện được."/>
         <bt:String id="Tip.KT09" DefaultValue="Phát hiện lỗi chính tả và đề xuất cách viết đúng bằng AI. Không kiểm tra thể thức văn bản."/>
-
+        <bt:String id="KT09.PopupSubtitle" DefaultValue="AI phát hiện từ có thể sai. Hãy xem xét đề xuất trước khi chấp nhận."/>
+        
         <bt:String id="Tip.HC01" DefaultValue="Đề xuất sửa lỗi tại vị trí đang chọn."/>
         <bt:String id="Tip.HC02" DefaultValue="Đề xuất sửa các lỗi cùng nhóm."/>
         <bt:String id="Tip.HC03" DefaultValue="Áp dụng các thay đổi đã được duyệt."/>

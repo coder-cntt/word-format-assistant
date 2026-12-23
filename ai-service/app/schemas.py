@@ -11,7 +11,6 @@ class SpellingSuggestion(BaseModel):
     explanation: str
     start: int
     length: int
-    confidence: float = Field(ge=0, le=1)
 
 
 class SpellingCheckResponse(BaseModel):

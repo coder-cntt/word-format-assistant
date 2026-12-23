@@ -14,6 +14,7 @@ export interface DocumentSpellingIssue {
   start: number;
   length: number;
   message: string;
+  paragraphText: string;
 }
 
 export interface DocumentSpellingResult {
@@ -63,7 +64,8 @@ export async function checkDocumentSpelling(
         replacement: suggestion.replacement,
         start: suggestion.start,
         length: suggestion.length,
-        message: suggestion.explanation
+        message: suggestion.explanation,
+        paragraphText: paragraph.text,
       });
     }
   }

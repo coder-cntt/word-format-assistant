@@ -99,7 +99,12 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
   });
 }
 
-export async function readDocumentText(): Promise<string[]> {
+export interface SpellingParagraphSnapshot {
+  paragraphNumber: number;
+  text: string;
+}
+
+export async function readDocumentText(): Promise<SpellingParagraphSnapshot[]> {
   return Word.run(async (context) => {
     const paragraphs = context.document.body.paragraphs;
 
@@ -107,8 +112,9 @@ export async function readDocumentText(): Promise<string[]> {
 
     await context.sync();
 
-    return paragraphs.items
-      .map((paragraph) => paragraph.text)
-      .filter((text) => text.trim().length > 0);
+    return paragraphs.items.map((paragraph, index) => ({
+      paragraphNumber: index + 1,
+      text: paragraph.text,
+    }));
   });
 }

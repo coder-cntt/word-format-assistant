@@ -155,14 +155,9 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
     setSpellingError(null);
 
     try {
-      const paragraphs = await readDocumentText();
+    const paragraphs = await readDocumentText();
 
-      const result = await checkDocumentSpelling(
-        paragraphs.map((text, index) => ({
-          paragraphNumber: index + 1,
-          text,
-        }))
-      );
+    const result = await checkDocumentSpelling(paragraphs);
 
       setSpellingResult(result);
     } catch (error) {

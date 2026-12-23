@@ -1,4 +1,3 @@
-
 import * as React from "react";
 import {
   Badge,
@@ -10,17 +9,11 @@ import {
   Text,
   tokens,
 } from "@fluentui/react-components";
-import {
-  commands,
-  commandGroups,
-  getCommand,
-} from "../commands/command-registry";
+import { commands, commandGroups, getCommand } from "../commands/command-registry";
 
 import { readDocumentModel } from "../services/document-reader";
 
-import type {
-  DocumentReadResult,
-} from "../models/document-model";
+import type { DocumentReadResult } from "../models/document-model";
 
 interface AppProps {
   title: string;
@@ -129,8 +122,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const selectedCommand = getCommand(commandId ?? null);
 
   const [isReading, setIsReading] = React.useState(false);
-  const [readResult, setReadResult] =
-    React.useState<DocumentReadResult | null>(null);
+  const [readResult, setReadResult] = React.useState<DocumentReadResult | null>(null);
   const [readError, setReadError] = React.useState<string | null>(null);
 
   const visibleGroups = commandGroups.map((group) => ({
@@ -147,8 +139,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       const result = await readDocumentModel();
       setReadResult(result);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : String(error);
+      const message = error instanceof Error ? error.message : String(error);
 
       setReadError(message);
     } finally {
@@ -174,34 +165,20 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
         <Card className={styles.resultCard}>
           <Text className={styles.resultTitle}>Tổng quan tài liệu</Text>
-          <Text className={styles.resultLine}>
-            Số section: {model.sectionCount}
-          </Text>
-          <Text className={styles.resultLine}>
-            Số đoạn văn đọc được: {model.paragraphCount}
-          </Text>
+          <Text className={styles.resultLine}>Số section: {model.sectionCount}</Text>
+          <Text className={styles.resultLine}>Số đoạn văn đọc được: {model.paragraphCount}</Text>
         </Card>
 
         <Text className={styles.resultTitle}>Cấu hình trang</Text>
 
         {model.sections.map((section) => (
-          <Card
-            key={section.sectionNumber}
-            className={styles.resultCard}
-          >
-            <Text weight="semibold">
-              Section {section.sectionNumber}
-            </Text>
+          <Card key={section.sectionNumber} className={styles.resultCard}>
+            <Text weight="semibold">Section {section.sectionNumber}</Text>
 
+            <Text className={styles.resultLine}>Khổ giấy: {section.pageSetup.paperSize}</Text>
+            <Text className={styles.resultLine}>Hướng giấy: {section.pageSetup.orientation}</Text>
             <Text className={styles.resultLine}>
-              Khổ giấy: {section.pageSetup.paperSize}
-            </Text>
-            <Text className={styles.resultLine}>
-              Hướng giấy: {section.pageSetup.orientation}
-            </Text>
-            <Text className={styles.resultLine}>
-              Kích thước:{" "}
-              {formatMm(section.pageSetup.pageWidthPt)} ×{" "}
+              Kích thước: {formatMm(section.pageSetup.pageWidthPt)} ×{" "}
               {formatMm(section.pageSetup.pageHeightPt)}
             </Text>
             <Text className={styles.resultLine}>
@@ -223,22 +200,13 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
           </Card>
         ))}
 
-        <Text className={styles.resultTitle}>
-          Định dạng đoạn văn (10 đoạn đầu)
-        </Text>
+        <Text className={styles.resultTitle}>Định dạng đoạn văn (10 đoạn đầu)</Text>
 
         {model.paragraphs.slice(0, 10).map((paragraph) => (
-          <Card
-            key={paragraph.paragraphNumber}
-            className={styles.paragraph}
-          >
-            <Text weight="semibold">
-              Đoạn {paragraph.paragraphNumber}
-            </Text>
+          <Card key={paragraph.paragraphNumber} className={styles.paragraph}>
+            <Text weight="semibold">Đoạn {paragraph.paragraphNumber}</Text>
 
-            <Text className={styles.paragraphText}>
-              {paragraph.text || "(Đoạn trống)"}
-            </Text>
+            <Text className={styles.paragraphText}>{paragraph.text || "(Đoạn trống)"}</Text>
 
             <Text className={styles.resultLine}>
               Font: {paragraph.fontName ?? "Không xác định"}
@@ -269,7 +237,8 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
             <Text className={styles.resultLine}>
               Đậm: {paragraph.bold === null ? "Không xác định" : paragraph.bold ? "Có" : "Không"}
               {" · "}
-              Nghiêng: {paragraph.italic === null ? "Không xác định" : paragraph.italic ? "Có" : "Không"}
+              Nghiêng:{" "}
+              {paragraph.italic === null ? "Không xác định" : paragraph.italic ? "Có" : "Không"}
             </Text>
           </Card>
         ))}
@@ -281,8 +250,8 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
         )}
 
         <div className={styles.notice}>
-          Dữ liệu trên là kết quả đọc từ Word. Chưa thực hiện đối chiếu
-          quy chuẩn và chưa có nội dung nào bị thay đổi.
+          Dữ liệu trên là kết quả đọc từ Word. Chưa thực hiện đối chiếu quy chuẩn và chưa có nội
+          dung nào bị thay đổi.
         </div>
       </div>
     );
@@ -327,16 +296,12 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
             <div className={styles.notice}>
               <Text weight="semibold">Đọc thông tin tài liệu</Text>
               <Text className={styles.resultLine}>
-                Đọc cấu hình trang và định dạng đoạn văn từ tài liệu Word
-                đang mở. Chức năng hiện chỉ đọc, không sửa tài liệu.
+                Đọc cấu hình trang và định dạng đoạn văn từ tài liệu Word đang mở. Chức năng hiện
+                chỉ đọc, không sửa tài liệu.
               </Text>
 
               <div style={{ marginTop: "12px" }}>
-                <Button
-                  appearance="primary"
-                  onClick={handleReadDocument}
-                  disabled={isReading}
-                >
+                <Button appearance="primary" onClick={handleReadDocument} disabled={isReading}>
                   {isReading ? "Đang đọc tài liệu..." : "Đọc tài liệu Word"}
                 </Button>
               </div>
@@ -350,11 +315,48 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
               {readResult && renderDocumentResult(readResult)}
             </div>
+          ) : selectedCommand.id === "KT09" ? (
+            <div className={styles.notice}>
+              <Text weight="semibold">Trợ lý kiểm tra chính tả bằng AI</Text>
+
+              <Text className={styles.resultLine}>
+                Phát hiện lỗi chính tả trong nội dung văn bản và đề xuất cách viết đúng.
+              </Text>
+
+              <Divider />
+
+              <Text weight="semibold" className={styles.resultLine}>
+                Phạm vi chức năng
+              </Text>
+
+              <Text className={styles.resultLine}>- Phát hiện từ có khả năng viết sai.</Text>
+
+              <Text className={styles.resultLine}>
+                - Đề xuất cách viết đúng bằng mô hình AI chạy cục bộ.
+              </Text>
+
+              <Text className={styles.resultLine}>
+                - Hiển thị nội dung gốc và nội dung đề xuất.
+              </Text>
+
+              <Text className={styles.resultLine}>
+                - Người dùng xem xét và chấp nhận từng đề xuất.
+              </Text>
+
+              <Divider />
+
+              <Badge color="warning">Chưa kết nối mô hình AI</Badge>
+
+              <Text className={styles.resultLine}>
+                Chức năng hiện đang trong giai đoạn xây dựng. Chưa có nội dung nào được gửi ra bên
+                ngoài hoặc tự động sửa trong tài liệu Word.
+              </Text>
+            </div>
           ) : (
             !selectedCommand.implemented && (
               <div className={styles.notice}>
-                Chức năng này hiện chưa được triển khai. Chưa có thao tác
-                nào được thực hiện trên tài liệu Word.
+                Chức năng này hiện chưa được triển khai. Chưa có thao tác nào được thực hiện trên
+                tài liệu Word.
               </div>
             )
           )}
@@ -366,8 +368,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
             description="Chọn một lệnh trên Ribbon để mở chức năng tương ứng."
           />
           <Text>
-            Hệ thống hiện có {commands.length} lệnh thuộc{" "}
-            {commandGroups.length} nhóm.
+            Hệ thống hiện có {commands.length} lệnh thuộc {commandGroups.length} nhóm.
           </Text>
         </Card>
       )}
@@ -380,9 +381,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
           {items.map((item) => (
             <Card
               key={item.id}
-              className={`${styles.command} ${
-                item.id === commandId ? styles.selected : ""
-              }`}
+              className={`${styles.command} ${item.id === commandId ? styles.selected : ""}`}
             >
               <div className={styles.commandHeader}>
                 <Text weight="semibold">
@@ -390,11 +389,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                 </Text>
                 <Badge
                   color={
-                    item.implemented
-                      ? "success"
-                      : item.id === "KT04"
-                        ? "informative"
-                        : "warning"
+                    item.implemented ? "success" : item.id === "KT04" ? "informative" : "warning"
                   }
                 >
                   {item.implemented
@@ -405,9 +400,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                 </Badge>
               </div>
 
-              <Text className={styles.commandDescription}>
-                {item.description}
-              </Text>
+              <Text className={styles.commandDescription}>{item.description}</Text>
             </Card>
           ))}
         </section>
@@ -416,8 +409,8 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       <div className={styles.notice}>
         <Text weight="semibold">Nguyên tắc hiệu chỉnh</Text>
         <Text>
-          Mọi thay đổi đối với tài liệu chỉ được thực hiện sau khi người dùng
-          xem và xác nhận đề xuất.
+          Mọi thay đổi đối với tài liệu chỉ được thực hiện sau khi người dùng xem và xác nhận đề
+          xuất.
         </Text>
       </div>
     </main>

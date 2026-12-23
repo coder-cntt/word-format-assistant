@@ -120,7 +120,13 @@ export const commands: CommandDefinition[] = [
     description: "Tổng hợp các lỗi phát hiện được.",
     implemented: false,
   },
-
+  {
+    id: "KT09",
+    group: "Kiểm tra",
+    label: "Kiểm tra chính tả (AI)",
+    description: "Phát hiện lỗi chính tả và đề xuất cách viết đúng bằng AI.",
+    implemented: false,
+  },
   // Hiệu chỉnh
   {
     id: "HC01",

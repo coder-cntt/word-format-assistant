@@ -231,13 +231,11 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
         }
 
         setSpellingActionMessage(
-          `${result.message} Các đề xuất khác trong cùng đoạn đã được ẩn. Hãy kiểm tra lại chính tả để nhận đề xuất mới.`
+          `${result.message} Các đề xuất còn lại đã được cập nhật vị trí.`
         );
       } else {
         setSpellingActionMessage(result.message);
       }
-
-      setSpellingActionMessage(result.message);
     } catch (error) {
       setSpellingActionMessage(
         error instanceof Error ? error.message : String(error)

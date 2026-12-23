@@ -1,33 +1,30 @@
 
-import { COMMON_DICTIONARY } from "../data/spelling/common-dictionary";
-import type { SpellingIssue } from "../models/spelling";
-import { createDictionaryIndex } from "./dictionary-service";
-import { checkSpelling } from "./spell-checker";
+import { checkSpellingWithAI } from "./spelling-ai-client";
 
 export interface SpellingParagraphInput {
   paragraphNumber: number;
   text: string;
 }
 
-export interface DocumentSpellingIssue extends SpellingIssue {
+export interface DocumentSpellingIssue {
+  id: string;
   paragraphNumber: number;
+  originalWord: string;
+  replacement: string;
+  start: number;
+  length: number;
+  confidence: number;
+  message: string;
 }
 
 export interface DocumentSpellingResult {
   paragraphCount: number;
-  totalWords: number;
-  checkedWords: number;
   issues: DocumentSpellingIssue[];
 }
 
-export function checkDocumentSpelling(
+export async function checkDocumentSpelling(
   paragraphs: SpellingParagraphInput[]
-): DocumentSpellingResult {
-  const dictionaryIndex = createDictionaryIndex(COMMON_DICTIONARY);
-
-  let totalWords = 0;
-  let checkedWords = 0;
-
+): Promise<DocumentSpellingResult> {
   const issues: DocumentSpellingIssue[] = [];
 
   for (const paragraph of paragraphs) {
@@ -35,23 +32,43 @@ export function checkDocumentSpelling(
       continue;
     }
 
-    const result = checkSpelling(paragraph.text, dictionaryIndex);
+    const result = await checkSpellingWithAI(paragraph.text);
 
-    totalWords += result.totalWords;
-    checkedWords += result.checkedWords;
+    for (const suggestion of result.suggestions) {
+      // Bảo vệ kết quả khỏi vị trí không hợp lệ do model trả về.
+      if (
+        suggestion.start < 0 ||
+        suggestion.length <= 0 ||
+        suggestion.start + suggestion.length > paragraph.text.length
+      ) {
+        continue;
+      }
 
-    for (const issue of result.issues) {
+      const original = paragraph.text.slice(
+        suggestion.start,
+        suggestion.start + suggestion.length
+      );
+
+      // Chỉ nhận đề xuất khớp với nội dung gốc.
+      if (original !== suggestion.original) {
+        continue;
+      }
+
       issues.push({
-        ...issue,
+        id: `ai-${paragraph.paragraphNumber}-${suggestion.start}`,
         paragraphNumber: paragraph.paragraphNumber,
+        originalWord: suggestion.original,
+        replacement: suggestion.replacement,
+        start: suggestion.start,
+        length: suggestion.length,
+        confidence: suggestion.confidence,
+        message: suggestion.explanation,
       });
     }
   }
 
   return {
     paragraphCount: paragraphs.length,
-    totalWords,
-    checkedWords,
     issues,
   };
 }

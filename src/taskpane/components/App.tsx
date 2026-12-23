@@ -157,7 +157,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
     try {
       const paragraphs = await readDocumentText();
 
-      const result = checkDocumentSpelling(
+      const result = await checkDocumentSpelling(
         paragraphs.map((text, index) => ({
           paragraphNumber: index + 1,
           text,
@@ -375,14 +375,6 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                     Số đoạn văn: {spellingResult.paragraphCount}
                   </Text>
 
-                  <Text className={styles.resultLine}>
-                    Số từ được nhận diện: {spellingResult.totalWords}
-                  </Text>
-
-                  <Text className={styles.resultLine}>
-                    Số từ đã đối chiếu: {spellingResult.checkedWords}
-                  </Text>
-
                   <Text className={styles.resultTitle}>
                     Các từ chưa nhận diện: {spellingResult.issues.length}
                   </Text>
@@ -393,23 +385,28 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                     </Text>
                   ) : (
                     spellingResult.issues.map((issue) => (
-                      <Card key={issue.id} className={styles.resultCard}>
-                        <Badge color="warning">Cần xem xét</Badge>
+                    <Card key={issue.id} className={styles.resultCard}>
+                      <Badge color="warning">Đề xuất từ AI</Badge>
 
-                        <Text className={styles.resultLine}>Đoạn văn: {issue.paragraphNumber}</Text>
+                      <Text className={styles.resultLine}>
+                        Đoạn văn: {issue.paragraphNumber}
+                      </Text>
 
-                        <Text weight="semibold" className={styles.resultLine}>
-                          {issue.originalWord}
-                        </Text>
+                      <Text weight="semibold" className={styles.resultLine}>
+                        {issue.originalWord} → {issue.replacement}
+                      </Text>
 
-                        <Text className={styles.resultLine}>{issue.message}</Text>
-                      </Card>
-                    ))
+                      <Text className={styles.resultLine}>{issue.message}</Text>
+
+                      <Text className={styles.resultLine}>
+                        Độ tin cậy: {(issue.confidence * 100).toFixed(1)}%
+                      </Text>
+                    </Card>
+                  ))
                   )}
 
                   <div className={styles.notice}>
-                    Đây là kết quả đối chiếu từ điển sơ bộ, không phải kết luận lỗi chính tả. AI cục
-                    bộ và chức năng đề xuất sửa chưa được kết nối. Văn bản Word chưa bị thay đổi.
+                    Các đề xuất được tạo bởi mô hình AI cục bộ. Người dùng cần xem xét trước khi quyết định sửa. Văn bản Word chưa bị thay đổi.
                   </div>
                 </div>
               )}

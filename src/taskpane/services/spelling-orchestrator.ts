@@ -4,6 +4,8 @@ import { checkSpellingWithAI } from "./spelling-ai-client";
 export interface SpellingParagraphInput {
   paragraphNumber: number;
   text: string;
+  previousParagraphText: string | null;
+  nextParagraphText: string | null;
 }
 
 export interface DocumentSpellingIssue {
@@ -15,6 +17,8 @@ export interface DocumentSpellingIssue {
   length: number;
   message: string;
   paragraphText: string;
+  previousParagraphText: string | null;
+  nextParagraphText: string | null;
 }
 
 export interface DocumentSpellingResult {
@@ -57,7 +61,7 @@ export async function checkDocumentSpelling(
         continue;
       }
 
-      issues.push({
+    issues.push({
         id: `ai-${paragraph.paragraphNumber}-${suggestion.start}`,
         paragraphNumber: paragraph.paragraphNumber,
         originalWord: suggestion.original,
@@ -66,6 +70,8 @@ export async function checkDocumentSpelling(
         length: suggestion.length,
         message: suggestion.explanation,
         paragraphText: paragraph.text,
+        previousParagraphText: paragraph.previousParagraphText,
+        nextParagraphText: paragraph.nextParagraphText,
       });
     }
   }

@@ -12,8 +12,12 @@ import {
 import { commands, commandGroups, getCommand } from "../commands/command-registry";
 import { readDocumentModel, readDocumentText } from "../services/document-reader";
 import { checkDocumentSpelling } from "../services/spelling-orchestrator";
-import type { DocumentSpellingResult } from "../services/spelling-orchestrator";
+import type {
+  DocumentSpellingIssue,
+  DocumentSpellingResult,
+} from "../services/spelling-orchestrator";
 import type { DocumentReadResult } from "../models/document-model";
+import { applySpellingSuggestion } from "../services/spelling-applier";
 
 interface AppProps {
   title: string;
@@ -127,6 +131,8 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [isCheckingSpelling, setIsCheckingSpelling] = React.useState(false);
   const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
   const [spellingError, setSpellingError] = React.useState<string | null>(null);
+  const [applyingIssueId, setApplyingIssueId] = React.useState<string | null>(null);
+  const [spellingActionMessage, setSpellingActionMessage] = React.useState<string | null>(null);  
   const visibleGroups = commandGroups.map((group) => ({
     group,
     items: commands.filter((item) => item.group === group),
@@ -153,6 +159,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
     setIsCheckingSpelling(true);
     setSpellingResult(null);
     setSpellingError(null);
+    setSpellingActionMessage(null);
 
     try {
     const paragraphs = await readDocumentText();
@@ -167,6 +174,48 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
     }
   };
 
+  const handleAcceptSpelling = async (
+    issue: DocumentSpellingIssue
+  ) => {
+    setApplyingIssueId(issue.id);
+    setSpellingActionMessage(null);
+
+    try {
+      const result = await applySpellingSuggestion(issue);
+
+      if (result.success) {
+        setSpellingResult((current) =>
+          current
+            ? {
+                ...current,
+                issues: current.issues.filter((item) => item.id !== issue.id),
+              }
+            : current
+        );
+      }
+
+      setSpellingActionMessage(result.message);
+    } catch (error) {
+      setSpellingActionMessage(
+        error instanceof Error ? error.message : String(error)
+      );
+    } finally {
+      setApplyingIssueId(null);
+    }
+  };
+
+  const handleIgnoreSpelling = (issueId: string) => {
+    setSpellingResult((current) =>
+      current
+        ? {
+            ...current,
+            issues: current.issues.filter((issue) => issue.id !== issueId),
+          }
+        : current
+    );
+
+    setSpellingActionMessage("Đã bỏ qua đề xuất. Văn bản Word không thay đổi.");
+  };
   const renderDocumentResult = (result: DocumentReadResult) => {
     if (result.supported === false) {
       return (
@@ -343,7 +392,6 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
               <Text className={styles.resultLine}>
                 Đọc nội dung văn bản Word và sử dụng mô hình AI cục bộ
                 để phát hiện lỗi chính tả, đề xuất cách viết đúng.
-                Không kiểm tra thể thức văn bản.
               </Text>
 
               <div style={{ marginTop: "12px" }}>
@@ -381,23 +429,45 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                   </Text>
                   ) : (
                     spellingResult.issues.map((issue) => (
-                    <Card key={issue.id} className={styles.resultCard}>
-                      <Badge color="warning">Đề xuất từ AI</Badge>
+                      <Card key={issue.id} className={styles.resultCard}>
+                        <Badge color="warning">Đề xuất từ AI</Badge>
 
-                      <Text className={styles.resultLine}>
-                        Đoạn văn: {issue.paragraphNumber}
-                      </Text>
+                        <Text className={styles.resultLine}>
+                          Đoạn văn: {issue.paragraphNumber}
+                        </Text>
 
-                      <Text weight="semibold" className={styles.resultLine}>
-                        {issue.originalWord} → {issue.replacement}
-                      </Text>
+                        <Text weight="semibold" className={styles.resultLine}>
+                          {issue.originalWord} → {issue.replacement}
+                        </Text>
 
-                      <Text className={styles.resultLine}>{issue.message}</Text>
+                        <Text className={styles.resultLine}>{issue.message}</Text>
 
-                    </Card>
-                  ))
+                        <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                          <Button
+                            appearance="primary"
+                            disabled={applyingIssueId !== null}
+                            onClick={() => handleAcceptSpelling(issue)}
+                          >
+                            {applyingIssueId === issue.id ? "Đang sửa..." : "Chấp nhận"}
+                          </Button>
+
+                          <Button
+                            appearance="secondary"
+                            disabled={applyingIssueId !== null}
+                            onClick={() => handleIgnoreSpelling(issue.id)}
+                          >
+                            Bỏ qua
+                          </Button>
+                        </div>
+                      </Card>
+                    ))
                   )}
-
+                  
+                  {spellingActionMessage && (
+                    <div className={styles.notice}>
+                      <Text className={styles.resultLine}>{spellingActionMessage}</Text>
+                    </div>
+                  )}
                   <div className={styles.notice}>
                     Các đề xuất được tạo bởi mô hình AI cục bộ. Người dùng cần xem xét trước khi quyết định sửa. Văn bản Word chưa bị thay đổi.
                   </div>

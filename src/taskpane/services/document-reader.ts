@@ -99,9 +99,12 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
   });
 }
 
+
 export interface SpellingParagraphSnapshot {
   paragraphNumber: number;
   text: string;
+  previousParagraphText: string | null;
+  nextParagraphText: string | null;
 }
 
 export async function readDocumentText(): Promise<SpellingParagraphSnapshot[]> {
@@ -115,6 +118,12 @@ export async function readDocumentText(): Promise<SpellingParagraphSnapshot[]> {
     return paragraphs.items.map((paragraph, index) => ({
       paragraphNumber: index + 1,
       text: paragraph.text,
+      previousParagraphText:
+        index > 0 ? paragraphs.items[index - 1].text : null,
+      nextParagraphText:
+        index < paragraphs.items.length - 1
+          ? paragraphs.items[index + 1].text
+          : null,
     }));
   });
 }

@@ -159,11 +159,21 @@
                   <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT08"/></Action>
                 </Control>
 
-                <Control xsi:type="Button" id="WFA.KT08">
-                  <Label resid="Label.KT08"/>
-                  <Supertip><Title resid="Label.KT08"/><Description resid="Tip.KT08"/></Supertip>
-                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
-                  <Action xsi:type="ShowTaskpane"><TaskpaneId>WFA.TaskPane</TaskpaneId><SourceLocation resid="Url.KT08"/></Action>
+                <Control xsi:type="Button" id="WFA.KT09">
+                  <Label resid="Label.KT09"/>
+                  <Supertip>
+                    <Title resid="Label.KT09"/>
+                    <Description resid="Tip.KT09"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>WFA.TaskPane</TaskpaneId>
+                    <SourceLocation resid="Url.KT09"/>
+                  </Action>
                 </Control>
               </Group>
 

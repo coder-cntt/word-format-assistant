@@ -13,7 +13,6 @@ export interface DocumentSpellingIssue {
   replacement: string;
   start: number;
   length: number;
-  confidence: number;
   message: string;
 }
 
@@ -43,10 +42,7 @@ export async function checkDocumentSpelling(
         suggestion.start + suggestion.length > paragraph.text.length ||
         !suggestion.original ||
         !suggestion.replacement ||
-        suggestion.original === suggestion.replacement ||
-        !Number.isFinite(suggestion.confidence) ||
-        suggestion.confidence < 0 ||
-        suggestion.confidence > 1
+        suggestion.original === suggestion.replacement 
       ) {
         continue;
       }
@@ -67,8 +63,7 @@ export async function checkDocumentSpelling(
         replacement: suggestion.replacement,
         start: suggestion.start,
         length: suggestion.length,
-        confidence: suggestion.confidence,
-        message: suggestion.explanation,
+        message: suggestion.explanation
       });
     }
   }

@@ -48,13 +48,7 @@ def check_spelling(request: SpellingCheckRequest):
         )
 
         return {
-            "suggestions": [
-                {
-                    **suggestion,
-                    "confidence": 0.5,
-                }
-                for suggestion in suggestions
-            ]
+            "suggestions": suggestions
         }
 
     except Exception as exc:

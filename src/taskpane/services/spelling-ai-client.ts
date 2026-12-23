@@ -5,7 +5,6 @@ export interface AiSpellingSuggestion {
   explanation: string;
   start: number;
   length: number;
-  confidence: number;
 }
 
 export interface AiSpellingResult {

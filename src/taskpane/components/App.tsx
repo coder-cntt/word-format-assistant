@@ -346,8 +346,9 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
               <Text weight="semibold">Kiểm tra chính tả văn bản</Text>
 
               <Text className={styles.resultLine}>
-                Đọc nội dung văn bản Word và rà soát sơ bộ bằng từ điển. Chức năng không kiểm tra
-                thể thức văn bản.
+                Đọc nội dung văn bản Word và sử dụng mô hình AI cục bộ
+                để phát hiện lỗi chính tả, đề xuất cách viết đúng.
+                Không kiểm tra thể thức văn bản.
               </Text>
 
               <div style={{ marginTop: "12px" }}>
@@ -369,20 +370,20 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
               {spellingResult && (
                 <div className={styles.result}>
-                  <Badge color="success">Đã hoàn tất rà soát sơ bộ</Badge>
+                  <Badge color="success">Đã hoàn tất kiểm tra chính tả AI</Badge>
 
                   <Text className={styles.resultLine}>
                     Số đoạn văn: {spellingResult.paragraphCount}
                   </Text>
 
                   <Text className={styles.resultTitle}>
-                    Các từ chưa nhận diện: {spellingResult.issues.length}
+                    Đề xuất sửa chính tả: {spellingResult.issues.length}
                   </Text>
 
                   {spellingResult.issues.length === 0 ? (
-                    <Text className={styles.resultLine}>
-                      Không phát hiện từ chưa có trong từ điển hiện tại.
-                    </Text>
+                  <Text className={styles.resultLine}>
+                    Không có đề xuất sửa chính tả nào được xác minh trong lần kiểm tra này.
+                  </Text>
                   ) : (
                     spellingResult.issues.map((issue) => (
                     <Card key={issue.id} className={styles.resultCard}>
@@ -398,9 +399,6 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
                       <Text className={styles.resultLine}>{issue.message}</Text>
 
-                      <Text className={styles.resultLine}>
-                        Độ tin cậy: {(issue.confidence * 100).toFixed(1)}%
-                      </Text>
                     </Card>
                   ))
                   )}

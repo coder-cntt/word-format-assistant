@@ -34,12 +34,19 @@ export async function checkDocumentSpelling(
 
     const result = await checkSpellingWithAI(paragraph.text);
 
-    for (const suggestion of result.suggestions) {
-      // Bảo vệ kết quả khỏi vị trí không hợp lệ do model trả về.
+        for (const suggestion of result.suggestions) {
       if (
+        !Number.isInteger(suggestion.start) ||
+        !Number.isInteger(suggestion.length) ||
         suggestion.start < 0 ||
         suggestion.length <= 0 ||
-        suggestion.start + suggestion.length > paragraph.text.length
+        suggestion.start + suggestion.length > paragraph.text.length ||
+        !suggestion.original ||
+        !suggestion.replacement ||
+        suggestion.original === suggestion.replacement ||
+        !Number.isFinite(suggestion.confidence) ||
+        suggestion.confidence < 0 ||
+        suggestion.confidence > 1
       ) {
         continue;
       }
@@ -49,7 +56,6 @@ export async function checkDocumentSpelling(
         suggestion.start + suggestion.length
       );
 
-      // Chỉ nhận đề xuất khớp với nội dung gốc.
       if (original !== suggestion.original) {
         continue;
       }

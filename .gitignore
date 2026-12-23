@@ -65,3 +65,15 @@ test-results/
 .cache/
 .tmp/
 temp/
+
+# Python environments
+.venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local ONNX model assets
+ai-service/models/*.zip
+ai-service/models/vietnamese-correction-int8/

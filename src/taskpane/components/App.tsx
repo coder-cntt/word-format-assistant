@@ -18,7 +18,7 @@ import type {
 } from "../services/spelling-orchestrator";
 import type { DocumentReadResult } from "../models/document-model";
 import { applySpellingSuggestion } from "../services/spelling-applier";
-
+import { navigateToSpellingIssue } from "../services/spelling-navigator";
 interface AppProps {
   title: string;
   commandId?: string | null;
@@ -132,7 +132,8 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
   const [spellingError, setSpellingError] = React.useState<string | null>(null);
   const [applyingIssueId, setApplyingIssueId] = React.useState<string | null>(null);
-  const [spellingActionMessage, setSpellingActionMessage] = React.useState<string | null>(null);  
+  const [spellingActionMessage, setSpellingActionMessage] = React.useState<string | null>(null);
+  const [navigatingIssueId, setNavigatingIssueId] = React.useState<string | null>(null);  
   const visibleGroups = commandGroups.map((group) => ({
     group,
     items: commands.filter((item) => item.group === group),
@@ -171,6 +172,24 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       setSpellingError(error instanceof Error ? error.message : String(error));
     } finally {
       setIsCheckingSpelling(false);
+    }
+  };
+
+  const handleNavigateSpelling = async (
+    issue: DocumentSpellingIssue
+  ) => {
+    setNavigatingIssueId(issue.id);
+    setSpellingActionMessage(null);
+
+    try {
+      const result = await navigateToSpellingIssue(issue);
+      setSpellingActionMessage(result.message);
+    } catch (error) {
+      setSpellingActionMessage(
+        error instanceof Error ? error.message : String(error)
+      );
+    } finally {
+      setNavigatingIssueId(null);
     }
   };
 
@@ -483,10 +502,20 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
                         <Text className={styles.resultLine}>{issue.message}</Text>
 
-                        <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                        <div style={{ display: "flex", gap: "8px", marginTop: "12px", flexWrap: "wrap" }}>
+                          <Button
+                            appearance="secondary"
+                            disabled={applyingIssueId !== null || navigatingIssueId !== null}
+                            onClick={() => handleNavigateSpelling(issue)}
+                          >
+                            {navigatingIssueId === issue.id
+                              ? "Đang tìm..."
+                              : "Tìm trong văn bản"}
+                          </Button>
+
                           <Button
                             appearance="primary"
-                            disabled={applyingIssueId !== null}
+                            disabled={applyingIssueId !== null || navigatingIssueId !== null}
                             onClick={() => handleAcceptSpelling(issue)}
                           >
                             {applyingIssueId === issue.id ? "Đang sửa..." : "Chấp nhận"}
@@ -494,7 +523,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
                           <Button
                             appearance="secondary"
-                            disabled={applyingIssueId !== null}
+                            disabled={applyingIssueId !== null || navigatingIssueId !== null}
                             onClick={() => handleIgnoreSpelling(issue.id)}
                           >
                             Bỏ qua

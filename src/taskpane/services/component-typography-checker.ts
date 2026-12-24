@@ -155,6 +155,13 @@ export function checkComponentTypography(
     ]),
   );
 
+  const lineSnapshotMap = new Map(
+    (model.lineSnapshots ?? []).map((line) => [
+      `${line.paragraphNumber}-${line.lineIndex}`,
+      line,
+    ]),
+  );
+
   for (const item of classification.paragraphs) {
     const rule = RULES.find(
       (candidate) => candidate.component === item.component,
@@ -164,7 +171,34 @@ export function checkComponentTypography(
       continue;
     }
 
-    const paragraph = paragraphMap.get(item.paragraphNumber);
+        const paragraph = paragraphMap.get(item.paragraphNumber);
+
+    const lineSnapshot = lineSnapshotMap.get(
+      `${item.paragraphNumber}-${item.lineIndex}`,
+    );
+
+    const lineCount =
+      linesPerParagraph.get(item.paragraphNumber) ?? 0;
+
+    // Chỉ dùng định dạng cấp đoạn làm phương án dự phòng
+    // khi đoạn đó thực sự chỉ có một dòng.
+    const fontSizePt = lineSnapshot
+      ? lineSnapshot.fontSizePt
+      : lineCount === 1
+        ? paragraph?.fontSizePt ?? null
+        : null;
+
+    const bold = lineSnapshot
+      ? lineSnapshot.bold
+      : lineCount === 1
+        ? paragraph?.bold ?? null
+        : null;
+
+    const italic = lineSnapshot
+      ? lineSnapshot.italic
+      : lineCount === 1
+        ? paragraph?.italic ?? null
+        : null;
 
     const expectedSize =
       rule.minSize === rule.maxSize
@@ -182,7 +216,7 @@ export function checkComponentTypography(
     if (
       !paragraph ||
       item.confidence === "low" ||
-      (linesPerParagraph.get(item.paragraphNumber) ?? 0) > 1
+      (lineCount > 1 && !lineSnapshot)
     ) {
       issues.push(
         createIssue(
@@ -213,7 +247,7 @@ export function checkComponentTypography(
       continue;
     }
 
-    if (paragraph.fontSizePt === null) {
+    if (fontSizePt === null) {
       issues.push(
         createIssue(
           `TYPO-SIZE-${location}`,
@@ -228,8 +262,8 @@ export function checkComponentTypography(
       );
     } else {
       const passed =
-        paragraph.fontSizePt >= rule.minSize &&
-        paragraph.fontSizePt <= rule.maxSize;
+        fontSizePt  >= rule.minSize &&
+        fontSizePt  <= rule.maxSize;
 
       issues.push(
         createIssue(
@@ -247,10 +281,7 @@ export function checkComponentTypography(
       );
     }
 
-    if (
-      paragraph.bold === null ||
-      paragraph.italic === null
-    ) {
+    if (bold === null || italic === null) {
       issues.push(
         createIssue(
           `TYPO-STYLE-${location}`,
@@ -265,12 +296,12 @@ export function checkComponentTypography(
       );
     } else {
       const passed =
-        paragraph.bold === rule.bold &&
-        paragraph.italic === rule.italic;
+        bold === rule.bold &&
+        italic === rule.italic;
 
       const actualStyle =
-        `${paragraph.bold ? "Đậm" : "Thường"} · ` +
-        `${paragraph.italic ? "Nghiêng" : "Không nghiêng"}`;
+        `${bold ? "Đậm" : "Thường"} · ` +
+        `${italic ? "Nghiêng" : "Không nghiêng"}`;
 
       issues.push(
         createIssue(

@@ -3,6 +3,7 @@
 import type {
   DocumentReadResult,
   ParagraphSnapshot,
+  ParagraphLineSnapshot,
   SectionSnapshot,
 } from "../models/document-model";
 
@@ -34,6 +35,69 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
     paragraphs.load("items");
 
     await context.sync();
+
+        // 3.1. Tách từng đoạn thành các vùng văn bản theo ngắt dòng.
+    const paragraphRanges = paragraphs.items.map((paragraph, index) => {
+      const ranges = paragraph.getTextRanges(
+        ["\v", "\r", "\n"],
+        true,
+      );
+
+      ranges.load("items");
+
+      return {
+        paragraphNumber: index + 1,
+        ranges,
+      };
+    });
+
+    await context.sync();
+
+    // 3.2. Đọc định dạng riêng của từng vùng văn bản.
+    const pendingLineRanges: {
+      paragraphNumber: number;
+      range: Word.Range;
+    }[] = [];
+
+    paragraphRanges.forEach(({ paragraphNumber, ranges }) => {
+      ranges.items.forEach((range) => {
+        range.load("text");
+        range.font.load("size,bold,italic");
+
+        pendingLineRanges.push({
+          paragraphNumber,
+          range,
+        });
+      });
+    });
+
+    await context.sync();
+
+    // 3.3. Chuẩn hóa kết quả theo thứ tự từng dòng.
+    const lineIndexes = new Map<number, number>();
+
+    const lineSnapshots: ParagraphLineSnapshot[] = [];
+
+    pendingLineRanges.forEach(({ paragraphNumber, range }) => {
+      const text = range.text.trim();
+
+      if (!text) {
+        return;
+      }
+
+      const lineIndex = lineIndexes.get(paragraphNumber) ?? 0;
+
+      lineSnapshots.push({
+        paragraphNumber,
+        lineIndex,
+        text,
+        fontSizePt: normalizeMixed(range.font.size),
+        bold: normalizeMixed(range.font.bold),
+        italic: normalizeMixed(range.font.italic),
+      });
+
+      lineIndexes.set(paragraphNumber, lineIndex + 1);
+    });
 
     const pageSetups = sections.items.map((section) => {
       const pageSetup = section.pageSetup;
@@ -94,6 +158,7 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
         sections: sectionSnapshots,
         paragraphCount: paragraphSnapshots.length,
         paragraphs: paragraphSnapshots,
+        lineSnapshots,
       },
     };
   });

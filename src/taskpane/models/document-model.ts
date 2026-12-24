@@ -34,9 +34,18 @@ export interface ParagraphSnapshot {
 export interface DocumentModel {
   sectionCount: number;
   sections: SectionSnapshot[];
-
+  lineSnapshots?: ParagraphLineSnapshot[];
   paragraphCount: number;
   paragraphs: ParagraphSnapshot[];
+}
+
+export interface ParagraphLineSnapshot {
+  paragraphNumber: number;
+  lineIndex: number;
+  text: string;
+  fontSizePt: number | null;
+  bold: boolean | null;
+  italic: boolean | null;
 }
 
 export type DocumentReadResult =

@@ -270,7 +270,7 @@ export function checkComponentTypography(
           `TYPO-SIZE-${location}`,
           `${rule.title} – Cỡ chữ`,
           passed ? "pass" : "fail",
-          `${paragraph.fontSizePt} pt`,
+          `${fontSizePt} pt`,
           expectedSize,
           item.paragraphNumber,
           item.lineIndex,

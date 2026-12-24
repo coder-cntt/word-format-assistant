@@ -459,10 +459,14 @@ const renderFormatResult = (result: FormatCheckResult) => {
                 </Badge>
                 <span style={{ fontSize: "12px", color: "#666" }}>
                   {issue.sectionNumber
-                    ? `Section ${issue.sectionNumber}`
-                    : issue.paragraphNumber
-                      ? `Đoạn ${issue.paragraphNumber}`
-                      : "Toàn tài liệu"}
+                  ? `Section ${issue.sectionNumber}`
+                  : issue.paragraphNumber
+                    ? `Đoạn ${issue.paragraphNumber}${
+                        issue.lineIndex !== undefined
+                          ? ` · Dòng ${issue.lineIndex + 1}`
+                          : ""
+                      }`
+                    : "Toàn tài liệu"}
                 </span>
               </summary>
 

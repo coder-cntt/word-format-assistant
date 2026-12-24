@@ -38,8 +38,9 @@ export async function readDocumentModel(): Promise<DocumentReadResult> {
 
         // 3.1. Tách từng đoạn thành các vùng văn bản theo ngắt dòng.
     const paragraphRanges = paragraphs.items.map((paragraph, index) => {
-      const ranges = paragraph.getTextRanges(
+      const ranges = paragraph.split(
         ["\v", "\r", "\n"],
+        true,
         true,
       );
 

@@ -74,9 +74,8 @@ function isDocumentNumber(text: string): boolean {
 function isPlaceDate(text: string): boolean {
   const normalized = normalizeText(text);
 
-  return (
-    /,\s*ngày\s+\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4}/i.test(normalized) ||
-    /^ngày\s+\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4}/i.test(normalized)
+  return /^[\p{L}\s.'’-]+,\s*ngày\s+\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4}$/iu.test(
+    normalized
   );
 }
 
@@ -140,14 +139,17 @@ function isArticleHeading(text: string): boolean {
 }
 
 function isSectionHeading(text: string): boolean {
-  return /^(MỤC\s+[IVXLCDM\d]+|PHẦN\s+[IVXLCDM\d]+)\b/i.test(
-    normalizeUpper(text),
+  const normalized = normalizeUpper(text);
+
+  return (
+    /^(MỤC|PHẦN)\s+[IVXLCDM\d]+\b/.test(normalized) ||
+    /^[IVXLCDM]+\.\s+[A-ZÀ-ỸĐ]/u.test(normalized)
   );
 }
 
 function isClauseHeading(text: string): boolean {
-  return /^(\d+\.|[a-zđ]\)|[IVXLCDM]+\.)\s+/i.test(
-    normalizeText(text),
+  return /^(\d+\.|[a-zđ]\))\s+/i.test(
+    normalizeText(text)
   );
 }
 
@@ -161,9 +163,10 @@ function isSigningAuthority(text: string): boolean {
   const normalized = normalizeUpper(text);
 
   return (
-    /^(KT\.|TL\.|TUQ\.|Q\.)\s*/.test(normalized) ||
-    /^(TM\.)\s*/.test(normalized) ||
-    /^(CHỦ TỊCH|PHÓ CHỦ TỊCH|GIÁM ĐỐC|PHÓ GIÁM ĐỐC|BỘ TRƯỞNG|THỨ TRƯỞNG|CHÁNH VĂN PHÒNG|TỔNG GIÁM ĐỐC|PHÓ TỔNG GIÁM ĐỐC)\b/.test(normalized)
+    /^(KT\.|TL\.|TUQ\.|Q\.|TM\.)\s*/.test(normalized) ||
+    /^(CHỦ TỊCH|PHÓ CHỦ TỊCH|GIÁM ĐỐC|PHÓ GIÁM ĐỐC|BỘ TRƯỞNG|THỨ TRƯỞNG|CHÁNH VĂN PHÒNG|TỔNG GIÁM ĐỐC|PHÓ TỔNG GIÁM ĐỐC|TRƯỞNG PHÒNG|PHÓ TRƯỞNG PHÒNG|CHỈ HUY TRƯỞNG|PHÓ CHỈ HUY TRƯỞNG|TRUNG ĐOÀN TRƯỞNG|SƯ ĐOÀN TRƯỞNG|TIỂU ĐOÀN TRƯỞNG|ĐẠI ĐỘI TRƯỞNG|CHÍNH ỦY|CHÍNH TRỊ VIÊN)\b/.test(
+      normalized
+    )
   );
 }
 
@@ -174,16 +177,21 @@ function isPotentialSignerName(text: string): boolean {
     return false;
   }
 
-  if (!isMostlyUppercase(normalized)) {
+  const words = normalized.split(/\s+/);
+
+  if (words.length < 2 || words.length > 6) {
     return false;
   }
 
-  const words = normalized.split(/\s+/);
+  const isNameLike = words.every((word) =>
+    /^\p{Lu}[\p{L}'’-]*$/u.test(word)
+  );
 
   return (
-    words.length >= 2 &&
-    words.length <= 6 &&
-    !/^(CỘNG HÒA|ĐỘC LẬP|QUYẾT ĐỊNH|THÔNG BÁO|BÁO CÁO|NƠI NHẬN)/i.test(normalized)
+    isNameLike &&
+    !/^(CỘNG HÒA|ĐỘC LẬP|QUYẾT ĐỊNH|THÔNG BÁO|BÁO CÁO|NƠI NHẬN)/i.test(
+      normalized
+    )
   );
 }
 
@@ -261,21 +269,31 @@ function classifyParagraph(
     };
   }
 
-  if (isRecipientHeading(text)) {
+    if (isRecipientHeading(text)) {
     return {
-      component: "recipient-heading",
-      confidence: "high",
-      reason: "Đoạn văn bắt đầu bằng nhãn Nơi nhận.",
+        component: "recipient-heading",
+        confidence: "high",
+        reason: "Dòng bắt đầu bằng nhãn Nơi nhận.",
     };
-  }
+    }
 
-  if (isRecipientList(text, previousComponent)) {
+    // Phải nhận diện chức vụ ký trước danh sách nơi nhận.
+    // Nếu không, chức vụ ký sau phần Nơi nhận có thể bị nhận nhầm.
+    if (isSigningAuthority(text)) {
     return {
-      component: "recipient-list",
-      confidence: "medium",
-      reason: "Đoạn văn nằm sau thành phần Nơi nhận.",
+        component: "signing-authority",
+        confidence: "high",
+        reason: "Dòng thể hiện chức vụ hoặc quyền hạn của người ký.",
     };
-  }
+    }
+
+    if (isRecipientList(text, previousComponent)) {
+    return {
+        component: "recipient-list",
+        confidence: "medium",
+        reason: "Dòng nằm trong khu vực danh sách nơi nhận.",
+    };
+    }
 
   if (isDocumentNumber(text)) {
     return {
@@ -293,13 +311,23 @@ function classifyParagraph(
     };
   }
 
-  if (isDocumentType(text)) {
+    if (isDocumentType(text)) {
     return {
-      component: "document-type",
-      confidence: "high",
-      reason: "Khớp tên một loại văn bản hành chính thông dụng.",
+        component: "document-type",
+        confidence: "high",
+        reason: "Khớp tên một loại văn bản hành chính thông dụng.",
     };
-  }
+    }
+
+    // Dòng ngay sau tên loại văn bản thường là trích yếu.
+    // Chỉ nhận diện khi có ngữ cảnh rõ ràng, tránh phân loại nhầm nội dung.
+    if (previousComponent === "document-type") {
+    return {
+        component: "document-summary",
+        confidence: "medium",
+        reason: "Dòng nằm ngay sau tên loại văn bản, có khả năng là trích yếu.",
+    };
+    }
 
   if (isDocumentSummary(text)) {
     return {
@@ -408,37 +436,47 @@ function classifyParagraph(
 }
 
 export function classifyDocumentComponents(
-  paragraphs: ParagraphSnapshot[],
+  paragraphs: ParagraphSnapshot[]
 ): DocumentClassificationResult {
   const classified: ClassifiedParagraph[] = [];
 
   let previousComponent: DocumentComponentType | null = null;
 
-  for (let index = 0; index < paragraphs.length; index += 1) {
-    const paragraph = paragraphs[index];
-    const nextParagraph = paragraphs[index + 1];
+  for (const paragraph of paragraphs) {
+    // Một đoạn Word có thể chứa nhiều dòng được ngăn bởi
+    // vertical tab, xuống dòng hoặc carriage return.
+    const lines = paragraph.text
+      .split(/[\v\r\n]+/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
 
-    const result = classifyParagraph(
-      paragraph,
-      previousComponent,
-      nextParagraph,
-    );
+    lines.forEach((line, lineIndex) => {
+      const result = classifyParagraph(
+        {
+          ...paragraph,
+          text: line,
+        },
+        previousComponent,
+        undefined
+      );
 
-    classified.push({
-      paragraphNumber: paragraph.paragraphNumber,
-      text: paragraph.text,
-      component: result.component,
-      confidence: result.confidence,
-      reason: result.reason,
+      classified.push({
+        paragraphNumber: paragraph.paragraphNumber,
+        lineIndex,
+        text: line,
+        component: result.component,
+        confidence: result.confidence,
+        reason: result.reason,
+      });
+
+      if (result.component !== "unknown") {
+        previousComponent = result.component;
+      }
     });
-
-    if (result.component !== "unknown") {
-      previousComponent = result.component;
-    }
   }
 
   const recognizedParagraphs = classified.filter(
-    (item) => item.component !== "unknown",
+    (item) => item.component !== "unknown"
   ).length;
 
   return {

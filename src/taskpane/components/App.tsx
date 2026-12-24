@@ -392,71 +392,93 @@ const renderFormatResult = (result: FormatCheckResult) => {
       </Text>
 
       {result.categories.map((category) => (
-        <Card key={category.categoryId} className={styles.resultCard}>
-          <Text weight="semibold">
-            {category.categoryName}
-          </Text>
+        <details
+          key={category.categoryId}
+          style={{
+            marginTop: "10px",
+            padding: "10px 12px",
+            border: "1px solid #E1E1E1",
+            borderRadius: "6px",
+          }}
+          open={category.failed > 0 || category.unknown > 0}
+        >
+          <summary
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
+              fontWeight: 600,
+            }}
+          >
+            <span>{category.categoryName}</span>
+            <Badge color={category.failed > 0 ? "danger" : "success"}>
+              {category.failed > 0
+                ? `${category.failed} không đạt`
+                : "Không có lỗi"}
+            </Badge>
+            {category.unknown > 0 && (
+              <Badge color="warning">
+                {category.unknown} chưa xác định
+              </Badge>
+            )}
+          </summary>
 
           <Text className={styles.resultLine}>
-            Tổng: {category.total}
-            {" · "}
-            Đạt: {category.passed}
-            {" · "}
-            Không đạt: {category.failed}
-            {" · "}
-            Chưa xác định: {category.unknown}
+            Tổng {category.total} lượt kiểm tra · Đạt {category.passed}
           </Text>
 
           {category.issues.map((issue) => (
-            <div
+            <details
               key={issue.id}
               style={{
-                marginTop: "12px",
-                paddingTop: "10px",
-                borderTop: "1px solid #E1E1E1",
+                marginTop: "8px",
+                padding: "8px",
+                background: "#F7F7F7",
+                borderRadius: "4px",
               }}
             >
-              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                <Text weight="semibold">
-                  {issue.title}
-                </Text>
-
+              <summary
+                style={{
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
+                <span style={{ fontWeight: 600 }}>{issue.title}</span>
                 <Badge color={getStatusColor(issue.status)}>
                   {getStatusLabel(issue.status)}
                 </Badge>
-              </div>
-
-              <Text className={styles.resultLine}>
-                Vị trí:{" "}
-                {issue.sectionNumber
-                  ? `Section ${issue.sectionNumber}`
-                  : issue.paragraphNumber
-                    ? `Đoạn ${issue.paragraphNumber}`
-                    : "Toàn tài liệu"}
-              </Text>
+                <span style={{ fontSize: "12px", color: "#666" }}>
+                  {issue.sectionNumber
+                    ? `Section ${issue.sectionNumber}`
+                    : issue.paragraphNumber
+                      ? `Đoạn ${issue.paragraphNumber}`
+                      : "Toàn tài liệu"}
+                </span>
+              </summary>
 
               <Text className={styles.resultLine}>
                 Thực tế: {issue.actualValue ?? "Không xác định"}
               </Text>
-
               <Text className={styles.resultLine}>
                 Yêu cầu: {issue.expectedValue ?? "Không xác định"}
               </Text>
-
               <Text className={styles.resultLine}>
                 {issue.message}
               </Text>
-
               <Text className={styles.resultLine}>
                 Khuyến nghị: {issue.recommendation}
               </Text>
-
               <Text className={styles.resultLine}>
                 Căn cứ: {issue.legalReference}
               </Text>
-            </div>
+            </details>
           ))}
-        </Card>
+        </details>
       ))}
 
       <div className={styles.notice}>
@@ -540,51 +562,57 @@ const renderClassificationResult = (
       </div>
 
       <Text className={styles.resultLine}>
-        Tổng số đoạn văn: {result.totalParagraphs}
+        Tổng số dòng được phân tích: {result.totalParagraphs}
       </Text>
 
       {result.paragraphs.map((paragraph) => (
-        <Card
-          key={paragraph.paragraphNumber}
-          className={styles.paragraph}
+      <details
+        key={paragraph.paragraphNumber}
+        style={{
+          marginTop: "6px",
+          padding: "8px 10px",
+          border: "1px solid #E1E1E1",
+          borderRadius: "5px",
+        }}
+      >
+        <summary
+          style={{
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "8px",
+          }}
         >
-          <div
-            style={{
-              display: "flex",
-              gap: "8px",
-              flexWrap: "wrap",
-              alignItems: "center",
-            }}
+          <span style={{ fontWeight: 600 }}>
+            Đoạn {paragraph.paragraphNumber}
+          </span>
+
+          <Badge
+            color={
+              paragraph.component === "unknown"
+                ? "warning"
+                : "informative"
+            }
           >
-            <Text weight="semibold">
-              Đoạn {paragraph.paragraphNumber}
-            </Text>
+            {componentLabels[paragraph.component] ??
+              paragraph.component}
+          </Badge>
 
-            <Badge
-              color={
-                paragraph.component === "unknown"
-                  ? "warning"
-                  : "informative"
-              }
-            >
-              {componentLabels[paragraph.component] ??
-                paragraph.component}
-            </Badge>
+          <Badge color={getConfidenceColor(paragraph.confidence)}>
+            {getConfidenceLabel(paragraph.confidence)}
+          </Badge>
+        </summary>
 
-            <Badge color={getConfidenceColor(paragraph.confidence)}>
-              {getConfidenceLabel(paragraph.confidence)}
-            </Badge>
-          </div>
+        <Text className={styles.paragraphText}>
+          {paragraph.text || "(Đoạn trống)"}
+        </Text>
 
-          <Text className={styles.paragraphText}>
-            {paragraph.text || "(Đoạn trống)"}
-          </Text>
-
-          <Text className={styles.resultLine}>
-            Lý do nhận diện: {paragraph.reason}
-          </Text>
-        </Card>
-      ))}
+        <Text className={styles.resultLine}>
+          Lý do: {paragraph.reason}
+        </Text>
+      </details>
+    ))}
 
       <div className={styles.notice}>
         Bộ nhận diện hiện sử dụng các quy tắc và mẫu cấu trúc văn bản.

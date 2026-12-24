@@ -27,7 +27,7 @@ export type RecognitionConfidence =
 export interface ClassifiedParagraph {
   paragraphNumber: number;
   text: string;
-
+  lineIndex: number;
   component: DocumentComponentType;
   confidence: RecognitionConfidence;
 

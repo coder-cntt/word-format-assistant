@@ -21,11 +21,14 @@ import {
 } from "./format-rules";
 
 import type { FormatRuleDefinition } from "./format-rules";
+import type { DocumentClassificationResult } from "../models/document-component-model";
+import { checkComponentTypography } from "./component-typography-checker";
 
 const CATEGORY_NAMES: Record<string, string> = {
   page: "Khổ giấy và hướng trang",
   margin: "Lề trang",
   font: "Phông chữ và màu chữ",
+  typography: "Cỡ chữ và kiểu chữ theo thành phần",
 };
 
 function formatNumber(value: number): string {
@@ -423,8 +426,17 @@ function buildCategoryResults(
  */
 export function checkDocumentFormat(
   model: DocumentModel,
+  classification?: DocumentClassificationResult,
 ): FormatCheckResult {
+  
   const issues: FormatCheckIssue[] = [];
+  
+  // Kiểm tra cỡ chữ và kiểu chữ theo thành phần văn bản.
+  if (classification) {
+    issues.push(
+      ...checkComponentTypography(model, classification),
+    );
+  }
 
   const sectionRules = FORMAT_RULES.filter(
     (rule) => rule.category === "page" || rule.category === "margin",

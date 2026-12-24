@@ -16,7 +16,7 @@ export interface FormatCheckIssue {
   title: string;
   status: FormatCheckStatus;
   severity: FormatCheckSeverity;
-
+  lineIndex?: number;
   message: string;
   actualValue: string | null;
   expectedValue: string | null;

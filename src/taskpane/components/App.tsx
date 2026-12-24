@@ -193,7 +193,10 @@ const handleCheckFormat = async () => {
     setClassificationResult(classification);
 
     // 4. Chạy bộ quy tắc kiểm tra thể thức hiện có.
-    const checked = checkDocumentFormat(result.model);
+    const checked = checkDocumentFormat(
+      result.model,
+      classification,
+    );
 
     setFormatResult(checked);
   } catch (error) {
@@ -429,7 +432,9 @@ const renderFormatResult = (result: FormatCheckResult) => {
             Tổng {category.total} lượt kiểm tra · Đạt {category.passed}
           </Text>
 
-          {category.issues.map((issue) => (
+          {category.issues
+          .filter((issue) => issue.status !== "pass")
+          .map((issue) => (
             <details
               key={issue.id}
               style={{
@@ -478,6 +483,28 @@ const renderFormatResult = (result: FormatCheckResult) => {
               </Text>
             </details>
           ))}
+
+          {category.passed > 0 && (
+          <details style={{ marginTop: "8px" }}>
+            <summary style={{ cursor: "pointer", color: "#666" }}>
+              Xem {category.passed} tiêu chí đã đạt
+            </summary>
+            {category.issues
+              .filter((issue) => issue.status === "pass")
+              .map((issue) => (
+                <Text key={issue.id} className={styles.resultLine}>
+                  {issue.title}
+                  {issue.paragraphNumber
+                  ? `Đoạn ${issue.paragraphNumber}${
+                      issue.lineIndex !== undefined
+                        ? ` · Dòng ${issue.lineIndex + 1}`
+                        : ""
+                    }`
+                  : ""}
+                </Text>
+              ))}
+          </details>
+        )}
         </details>
       ))}
 
@@ -567,7 +594,7 @@ const renderClassificationResult = (
 
       {result.paragraphs.map((paragraph) => (
       <details
-        key={paragraph.paragraphNumber}
+        key={`${paragraph.paragraphNumber}-${paragraph.lineIndex}`}
         style={{
           marginTop: "6px",
           padding: "8px 10px",
@@ -584,8 +611,8 @@ const renderClassificationResult = (
             gap: "8px",
           }}
         >
-          <span style={{ fontWeight: 600 }}>
-            Đoạn {paragraph.paragraphNumber}
+          <span style={{ fontSize: "12px", color: "#666" }}>
+            Dòng {paragraph.lineIndex + 1}
           </span>
 
           <Badge

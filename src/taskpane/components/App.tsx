@@ -19,6 +19,7 @@ import type {
 import type { DocumentReadResult } from "../models/document-model";
 import { applySpellingSuggestion } from "../services/spelling-applier";
 import { navigateToSpellingIssue } from "../services/spelling-navigator";
+import { insertSpellingAnnotations } from "../services/spelling-annotation";
 interface AppProps {
   title: string;
   commandId?: string | null;
@@ -163,13 +164,37 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
     setSpellingActionMessage(null);
 
     try {
-    const paragraphs = await readDocumentText();
+      // 1. Đọc nội dung tài liệu Word.
+      const paragraphs = await readDocumentText();
 
-    const result = await checkDocumentSpelling(paragraphs);
+      // 2. Gửi nội dung đến AI.
+      const result = await checkDocumentSpelling(paragraphs);
 
+      // 3. Hiển thị danh sách đề xuất.
       setSpellingResult(result);
+
+      // 4. Tạo Annotation trực tiếp trong Word.
+      if (result.issues.length > 0) {
+        const annotationResult = await insertSpellingAnnotations(
+          result.issues
+        );
+
+        setSpellingActionMessage(annotationResult.message);
+
+        if (!annotationResult.success) {
+          setSpellingError(
+            `AI đã tìm thấy ${result.issues.length} đề xuất, nhưng Word không tạo được Annotation: ${annotationResult.message}`
+          );
+        }
+      } else {
+        setSpellingActionMessage(
+          "AI không tìm thấy đề xuất chính tả nào trong tài liệu."
+        );
+      }
     } catch (error) {
-      setSpellingError(error instanceof Error ? error.message : String(error));
+      setSpellingError(
+        error instanceof Error ? error.message : String(error)
+      );
     } finally {
       setIsCheckingSpelling(false);
     }

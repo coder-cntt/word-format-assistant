@@ -190,6 +190,31 @@ const handleCheckFormat = async () => {
       result.model.paragraphs
     );
 
+    const debugParagraphNumbers = new Set([1, 2, 107]);
+
+    console.log("[KT04 DEBUG]", {
+      lineSnapshots: (result.model.lineSnapshots ?? [])
+        .filter((line) => debugParagraphNumbers.has(line.paragraphNumber))
+        .map((line) => ({
+          paragraphNumber: line.paragraphNumber,
+          lineIndex: line.lineIndex,
+          text: line.text,
+          fontSizePt: line.fontSizePt,
+          bold: line.bold,
+          italic: line.italic,
+        })),
+
+      classifiedLines: classification.paragraphs
+        .filter((line) => debugParagraphNumbers.has(line.paragraphNumber))
+        .map((line) => ({
+          paragraphNumber: line.paragraphNumber,
+          lineIndex: line.lineIndex,
+          text: line.text,
+          component: line.component,
+          confidence: line.confidence,
+        })),
+    });
+
     setClassificationResult(classification);
 
     // 4. Chạy bộ quy tắc kiểm tra thể thức hiện có.

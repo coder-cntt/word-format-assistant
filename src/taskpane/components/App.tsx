@@ -19,6 +19,8 @@ import type {
 import type { DocumentReadResult } from "../models/document-model";
 import { applySpellingSuggestion } from "../services/spelling-applier";
 import { navigateToSpellingIssue } from "../services/spelling-navigator";
+import { checkDocumentFormat } from "../services/format-checker";
+import type { FormatCheckResult } from "../models/format-check-model";
 interface AppProps {
   title: string;
   commandId?: string | null;
@@ -128,12 +130,16 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [isReading, setIsReading] = React.useState(false);
   const [readResult, setReadResult] = React.useState<DocumentReadResult | null>(null);
   const [readError, setReadError] = React.useState<string | null>(null);
+  const [isCheckingFormat, setIsCheckingFormat] = React.useState(false);
+  const [formatResult, setFormatResult] = React.useState<FormatCheckResult | null>(null);
+  const [formatError, setFormatError] = React.useState<string | null>(null);  
   const [isCheckingSpelling, setIsCheckingSpelling] = React.useState(false);
   const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
   const [spellingError, setSpellingError] = React.useState<string | null>(null);
   const [applyingIssueId, setApplyingIssueId] = React.useState<string | null>(null);
   const [spellingActionMessage, setSpellingActionMessage] = React.useState<string | null>(null);
   const [navigatingIssueId, setNavigatingIssueId] = React.useState<string | null>(null);  
+  
   const visibleGroups = commandGroups.map((group) => ({
     group,
     items: commands.filter((item) => item.group === group),
@@ -155,6 +161,38 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
       setIsReading(false);
     }
   };
+
+
+const handleCheckFormat = async () => {
+  setIsCheckingFormat(true);
+  setFormatResult(null);
+  setFormatError(null);
+
+  try {
+    // 1. Đọc dữ liệu định dạng từ tài liệu Word.
+    const result = await readDocumentModel();
+
+    if (result.supported === false) {
+      setFormatError(result.reason);
+      return;
+    }
+
+    // 2. Lưu dữ liệu đã đọc để có thể xem lại thông tin tài liệu.
+    setReadResult(result);
+    setReadError(null);
+
+    // 3. Chạy bộ quy tắc kiểm tra thể thức.
+    const checked = checkDocumentFormat(result.model);
+
+    setFormatResult(checked);
+  } catch (error) {
+    setFormatError(
+      error instanceof Error ? error.message : String(error)
+    );
+  } finally {
+    setIsCheckingFormat(false);
+  }
+};
 
   const handleCheckSpelling = async () => {
     setIsCheckingSpelling(true);
@@ -283,6 +321,142 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
 
     setSpellingActionMessage("Đã bỏ qua đề xuất. Văn bản Word không thay đổi.");
   };
+
+const renderFormatResult = (result: FormatCheckResult) => {
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "pass":
+        return "Đạt";
+      case "fail":
+        return "Không đạt";
+      default:
+        return "Chưa xác định";
+    }
+  };
+
+  const getStatusColor = (
+    status: string
+  ): "success" | "danger" | "warning" => {
+    switch (status) {
+      case "pass":
+        return "success";
+      case "fail":
+        return "danger";
+      default:
+        return "warning";
+    }
+  };
+
+  return (
+    <div className={styles.result}>
+      <Text weight="semibold" className={styles.resultTitle}>
+        Kết quả kiểm tra thể thức
+      </Text>
+
+      <Text className={styles.resultLine}>
+        Căn cứ: {result.legalBasis}
+      </Text>
+
+      <Text className={styles.resultLine}>
+        Thời điểm kiểm tra:{" "}
+        {new Date(result.checkedAt).toLocaleString("vi-VN")}
+      </Text>
+
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" }}>
+        <Badge color="success">
+          Đạt: {result.passedRules}
+        </Badge>
+
+        <Badge color="danger">
+          Không đạt: {result.failedRules}
+        </Badge>
+
+        <Badge color="warning">
+          Chưa xác định: {result.unknownRules}
+        </Badge>
+      </div>
+
+      <Text className={styles.resultLine}>
+        Tổng số tiêu chí: {result.totalRules}
+      </Text>
+
+      {result.categories.map((category) => (
+        <Card key={category.categoryId} className={styles.resultCard}>
+          <Text weight="semibold">
+            {category.categoryName}
+          </Text>
+
+          <Text className={styles.resultLine}>
+            Tổng: {category.total}
+            {" · "}
+            Đạt: {category.passed}
+            {" · "}
+            Không đạt: {category.failed}
+            {" · "}
+            Chưa xác định: {category.unknown}
+          </Text>
+
+          {category.issues.map((issue) => (
+            <div
+              key={issue.id}
+              style={{
+                marginTop: "12px",
+                paddingTop: "10px",
+                borderTop: "1px solid #E1E1E1",
+              }}
+            >
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <Text weight="semibold">
+                  {issue.title}
+                </Text>
+
+                <Badge color={getStatusColor(issue.status)}>
+                  {getStatusLabel(issue.status)}
+                </Badge>
+              </div>
+
+              <Text className={styles.resultLine}>
+                Vị trí:{" "}
+                {issue.sectionNumber
+                  ? `Section ${issue.sectionNumber}`
+                  : issue.paragraphNumber
+                    ? `Đoạn ${issue.paragraphNumber}`
+                    : "Toàn tài liệu"}
+              </Text>
+
+              <Text className={styles.resultLine}>
+                Thực tế: {issue.actualValue ?? "Không xác định"}
+              </Text>
+
+              <Text className={styles.resultLine}>
+                Yêu cầu: {issue.expectedValue ?? "Không xác định"}
+              </Text>
+
+              <Text className={styles.resultLine}>
+                {issue.message}
+              </Text>
+
+              <Text className={styles.resultLine}>
+                Khuyến nghị: {issue.recommendation}
+              </Text>
+
+              <Text className={styles.resultLine}>
+                Căn cứ: {issue.legalReference}
+              </Text>
+            </div>
+          ))}
+        </Card>
+      ))}
+
+      <div className={styles.notice}>
+        Kết quả chỉ phản ánh các thuộc tính mà hệ thống đọc được từ Word.
+        Những tiêu chí chưa đủ dữ liệu sẽ được đánh dấu "Chưa xác định".
+        Hệ thống không tự động thay đổi định dạng tài liệu.
+      </div>
+    </div>
+  );
+};
+
   const renderDocumentResult = (result: DocumentReadResult) => {
     if (result.supported === false) {
       return (
@@ -437,11 +611,24 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                 chỉ đọc, không sửa tài liệu.
               </Text>
 
-              <div style={{ marginTop: "12px" }}>
-                <Button appearance="primary" onClick={handleReadDocument} disabled={isReading}>
-                  {isReading ? "Đang đọc tài liệu..." : "Đọc tài liệu Word"}
-                </Button>
-              </div>
+
+            <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <Button
+                appearance="secondary"
+                onClick={handleReadDocument}
+                disabled={isReading || isCheckingFormat}
+              >
+                {isReading ? "Đang đọc tài liệu..." : "Đọc tài liệu Word"}
+              </Button>
+
+              <Button
+                appearance="primary"
+                onClick={handleCheckFormat}
+                disabled={isReading || isCheckingFormat}
+              >
+                {isCheckingFormat ? "Đang kiểm tra..." : "Kiểm tra thể thức"}
+              </Button>
+            </div>
 
               {readError && (
                 <div className={styles.notice}>
@@ -449,6 +636,15 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
                   <Text className={styles.resultLine}>{readError}</Text>
                 </div>
               )}
+
+              {formatError && (
+                <div className={styles.notice}>
+                  <Badge color="danger">Kiểm tra thất bại</Badge>
+                  <Text className={styles.resultLine}>{formatError}</Text>
+                </div>
+              )}
+
+              {formatResult && renderFormatResult(formatResult)}
 
               {readResult && renderDocumentResult(readResult)}
             </div>

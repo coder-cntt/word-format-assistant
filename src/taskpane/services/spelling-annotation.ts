@@ -9,62 +9,51 @@ export interface SpellingAnnotationResult {
   message: string;
 }
 
-export async function insertSpellingAnnotations(
+async function insertWordAnnotations(
   issues: DocumentSpellingIssue[]
-): Promise<SpellingAnnotationResult> {
-  try {
-    const supportsWordApi17 =
-      Office.context.requirements.isSetSupported("WordApi", "1.7");
-
-    const supportsWordApi18 =
-      Office.context.requirements.isSetSupported("WordApi", "1.8");
-
-    if (!supportsWordApi17) {
-      return {
-        success: false,
-        annotationCount: 0,
-        message: "Word hiện tại chưa hỗ trợ WordApi 1.7.",
-      };
+): Promise<number> {
+  if (!Office.context.requirements.isSetSupported("WordApi", "1.7")) {
+    throw new Error("Word không hỗ trợ Annotation API 1.7.");
   }
 
-    return await Word.run(async (context) => {
-      const paragraphs = context.document.body.paragraphs;
-      paragraphs.load("items/text");
+  const supportsPopup =
+    Office.context.requirements.isSetSupported("WordApi", "1.8");
 
-      await context.sync();
+  return Word.run(async (context) => {
+    const paragraphs = context.document.body.paragraphs;
+    paragraphs.load("items/text");
+    await context.sync();
 
-      const groupedIssues = new Map<number, DocumentSpellingIssue[]>();
+    const grouped = new Map<number, DocumentSpellingIssue[]>();
 
-      for (const issue of issues) {
-        const index = issue.paragraphNumber - 1;
+    for (const issue of issues) {
+      const index = issue.paragraphNumber - 1;
 
-        if (
-          index < 0 ||
-          index >= paragraphs.items.length ||
-          paragraphs.items[index].text !== issue.paragraphText
-        ) {
-          continue;
-        }
-
-        const actualText = issue.paragraphText.slice(
-          issue.start,
-          issue.start + issue.length
-        );
-
-        if (actualText !== issue.originalWord) {
-          continue;
-        }
-
-        const current = groupedIssues.get(index) ?? [];
-        current.push(issue);
-        groupedIssues.set(index, current);
+      if (
+        index < 0 ||
+        index >= paragraphs.items.length ||
+        paragraphs.items[index].text !== issue.paragraphText
+      ) {
+        continue;
       }
 
-      let annotationCount = 0;
+      if (
+        issue.paragraphText.slice(
+          issue.start,
+          issue.start + issue.length
+        ) !== issue.originalWord
+      ) {
+        continue;
+      }
 
-      for (const [paragraphIndex, paragraphIssues] of groupedIssues) {
-        const paragraph = paragraphs.items[paragraphIndex];
+      const current = grouped.get(index) ?? [];
+      current.push(issue);
+      grouped.set(index, current);
+    }
 
+    let count = 0;
+
+    for (const [index, paragraphIssues] of grouped) {
       const critiques: Word.Critique[] = paragraphIssues.map((issue) => {
         const critique: Word.Critique = {
           colorScheme: Word.CritiqueColorScheme.red,
@@ -72,7 +61,7 @@ export async function insertSpellingAnnotations(
           length: issue.length,
         };
 
-        if (supportsWordApi18) {
+        if (supportsPopup) {
           critique.popupOptions = {
             brandingTextResourceId: "KT09.Branding",
             titleResourceId: "KT09.PopupTitle",
@@ -84,25 +73,132 @@ export async function insertSpellingAnnotations(
         return critique;
       });
 
-        paragraph.insertAnnotations({ critiques });
-        annotationCount += critiques.length;
+      paragraphs.items[index].insertAnnotations({ critiques });
+      count += critiques.length;
+    }
+
+    await context.sync();
+    return count;
+  });
+}
+
+async function insertCommentFallback(
+  issues: DocumentSpellingIssue[]
+): Promise<number> {
+  if (!Office.context.requirements.isSetSupported("WordApi", "1.4")) {
+    throw new Error("Word không hỗ trợ WordApi 1.4 để tạo comment dự phòng.");
+  }
+
+  return Word.run(async (context) => {
+    const paragraphs = context.document.body.paragraphs;
+    paragraphs.load("items/text");
+    await context.sync();
+
+    let count = 0;
+
+    for (const issue of issues) {
+      const paragraphIndex = issue.paragraphNumber - 1;
+
+      if (
+        paragraphIndex < 0 ||
+        paragraphIndex >= paragraphs.items.length
+      ) {
+        continue;
       }
 
+      const paragraph = paragraphs.items[paragraphIndex];
+
+      if (paragraph.text !== issue.paragraphText) {
+        continue;
+      }
+
+      const actualText = issue.paragraphText.slice(
+        issue.start,
+        issue.start + issue.length
+      );
+
+      if (actualText !== issue.originalWord) {
+        continue;
+      }
+
+      // Xác định lần xuất hiện của từ sai trong đoạn.
+      const occurrenceIndex = issue.paragraphText
+        .slice(0, issue.start)
+        .split(issue.originalWord).length - 1;
+
+      const matches = paragraph.search(issue.originalWord, {
+        matchCase: true,
+        matchWholeWord: true,
+      });
+
+      matches.load("items/text");
       await context.sync();
+
+      const matchedRange = matches.items[occurrenceIndex];
+
+      if (!matchedRange || matchedRange.text !== issue.originalWord) {
+        continue;
+      }
+
+      matchedRange.insertComment(
+        `Đề xuất chính tả từ AI\n` +
+        `Nội dung hiện tại: ${issue.originalWord}\n` +
+        `Đề xuất: ${issue.replacement}\n` +
+        `Lý do: ${issue.message}\n\n` +
+        `Vui lòng xem xét trước khi tự sửa văn bản.`
+      );
+
+      count++;
+    }
+
+    await context.sync();
+    return count;
+  });
+}
+
+export async function insertSpellingAnnotations(
+  issues: DocumentSpellingIssue[]
+): Promise<SpellingAnnotationResult> {
+  if (issues.length === 0) {
+    return {
+      success: true,
+      annotationCount: 0,
+      message: "Không có lỗi chính tả cần đánh dấu.",
+    };
+  }
+
+  try {
+    const count = await insertWordAnnotations(issues);
 
     return {
       success: true,
-      annotationCount,
-      message: supportsWordApi18
-        ? `Đã tạo ${annotationCount} đề xuất chính tả có popup.`
-        : `Đã tạo ${annotationCount} dấu đánh dấu. Word chưa hỗ trợ popup WordApi 1.8.`,
+      annotationCount: count,
+      message: `Đã tạo ${count} Annotation chính tả trong Word.`,
     };
-    });
-  } catch (error) {
+  } catch (annotationError) {
+    console.warn(
+      "[KT09] Annotation API không hoạt động, chuyển sang comment dự phòng:",
+      annotationError
+    );
+  }
+
+  try {
+    const count = await insertCommentFallback(issues);
+
+    return {
+      success: count > 0,
+      annotationCount: count,
+      message: count > 0
+        ? `Annotation không khả dụng. Đã gắn ${count} comment đề xuất vào vị trí từ sai.`
+        : "Không thể gắn comment vào các vị trí lỗi đã xác minh.",
+    };
+  } catch (fallbackError) {
     return {
       success: false,
       annotationCount: 0,
-      message: error instanceof Error ? error.message : String(error),
+      message: fallbackError instanceof Error
+        ? fallbackError.message
+        : String(fallbackError),
     };
   }
 }

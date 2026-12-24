@@ -16,7 +16,10 @@ async function registerAnnotationPopupHandler(): Promise<void> {
   }
 
   if (!Office.context.requirements.isSetSupported("WordApi", "1.8")) {
-    throw new Error("Word hiện tại chưa hỗ trợ Annotation API 1.8.");
+    console.warn(
+      "[KT09] Word chưa hỗ trợ popup Annotation API 1.8. Sẽ dùng cơ chế dự phòng."
+    );
+    return;
   }
 
   await Word.run(async (context) => {

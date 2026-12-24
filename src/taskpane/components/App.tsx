@@ -21,6 +21,8 @@ import { applySpellingSuggestion } from "../services/spelling-applier";
 import { navigateToSpellingIssue } from "../services/spelling-navigator";
 import { checkDocumentFormat } from "../services/format-checker";
 import type { FormatCheckResult } from "../models/format-check-model";
+import { classifyDocumentComponents } from "../services/document-component-classifier";
+import type { DocumentClassificationResult } from "../models/document-component-model";
 interface AppProps {
   title: string;
   commandId?: string | null;
@@ -133,6 +135,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [isCheckingFormat, setIsCheckingFormat] = React.useState(false);
   const [formatResult, setFormatResult] = React.useState<FormatCheckResult | null>(null);
   const [formatError, setFormatError] = React.useState<string | null>(null);  
+  const [classificationResult, setClassificationResult] = React.useState<DocumentClassificationResult | null>(null);
   const [isCheckingSpelling, setIsCheckingSpelling] = React.useState(false);
   const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
   const [spellingError, setSpellingError] = React.useState<string | null>(null);
@@ -167,9 +170,10 @@ const handleCheckFormat = async () => {
   setIsCheckingFormat(true);
   setFormatResult(null);
   setFormatError(null);
+  setClassificationResult(null);
 
   try {
-    // 1. Đọc dữ liệu định dạng từ tài liệu Word.
+    // 1. Đọc dữ liệu định dạng và nội dung từ tài liệu Word.
     const result = await readDocumentModel();
 
     if (result.supported === false) {
@@ -177,11 +181,18 @@ const handleCheckFormat = async () => {
       return;
     }
 
-    // 2. Lưu dữ liệu đã đọc để có thể xem lại thông tin tài liệu.
+    // 2. Lưu dữ liệu đã đọc.
     setReadResult(result);
     setReadError(null);
 
-    // 3. Chạy bộ quy tắc kiểm tra thể thức.
+    // 3. Nhận diện thành phần của từng đoạn văn.
+    const classification = classifyDocumentComponents(
+      result.model.paragraphs
+    );
+
+    setClassificationResult(classification);
+
+    // 4. Chạy bộ quy tắc kiểm tra thể thức hiện có.
     const checked = checkDocumentFormat(result.model);
 
     setFormatResult(checked);
@@ -377,7 +388,7 @@ const renderFormatResult = (result: FormatCheckResult) => {
       </div>
 
       <Text className={styles.resultLine}>
-        Tổng số tiêu chí: {result.totalRules}
+        Tổng lượt kiểm tra: {result.totalRules}
       </Text>
 
       {result.categories.map((category) => (
@@ -452,6 +463,135 @@ const renderFormatResult = (result: FormatCheckResult) => {
         Kết quả chỉ phản ánh các thuộc tính mà hệ thống đọc được từ Word.
         Những tiêu chí chưa đủ dữ liệu sẽ được đánh dấu "Chưa xác định".
         Hệ thống không tự động thay đổi định dạng tài liệu.
+      </div>
+    </div>
+  );
+};
+
+const renderClassificationResult = (
+  result: DocumentClassificationResult
+) => {
+  const getConfidenceLabel = (confidence: string) => {
+    switch (confidence) {
+      case "high":
+        return "Tin cậy cao";
+      case "medium":
+        return "Tin cậy trung bình";
+      default:
+        return "Tin cậy thấp";
+    }
+  };
+
+  const getConfidenceColor = (
+    confidence: string
+  ): "success" | "warning" | "danger" => {
+    switch (confidence) {
+      case "high":
+        return "success";
+      case "medium":
+        return "warning";
+      default:
+        return "danger";
+    }
+  };
+
+  const componentLabels: Record<string, string> = {
+    "national-header": "Quốc hiệu",
+    "national-motto": "Tiêu ngữ",
+    "agency-name": "Tên cơ quan, tổ chức",
+    "document-number": "Số, ký hiệu văn bản",
+    "place-date": "Địa danh và ngày tháng năm",
+    "document-type": "Tên loại văn bản",
+    "document-summary": "Trích yếu nội dung",
+    "legal-basis": "Căn cứ ban hành",
+    "chapter-heading": "Tiêu đề chương",
+    "section-heading": "Tiêu đề mục",
+    "article-heading": "Tiêu đề điều",
+    "clause-heading": "Khoản hoặc điểm",
+    "body": "Nội dung văn bản",
+    "signing-authority": "Chức vụ, quyền hạn người ký",
+    "signer-name": "Họ tên người ký",
+    "recipient-heading": "Tiêu đề Nơi nhận",
+    "recipient-list": "Danh sách nơi nhận",
+    "unknown": "Chưa nhận diện",
+  };
+
+  return (
+    <div className={styles.result}>
+      <Text weight="semibold" className={styles.resultTitle}>
+        Kết quả nhận diện thành phần văn bản
+      </Text>
+
+      <div
+        style={{
+          display: "flex",
+          gap: "8px",
+          flexWrap: "wrap",
+          marginTop: "12px",
+        }}
+      >
+        <Badge color="success">
+          Đã nhận diện: {result.recognizedParagraphs}
+        </Badge>
+
+        <Badge color="warning">
+          Chưa nhận diện: {result.unrecognizedParagraphs}
+        </Badge>
+      </div>
+
+      <Text className={styles.resultLine}>
+        Tổng số đoạn văn: {result.totalParagraphs}
+      </Text>
+
+      {result.paragraphs.map((paragraph) => (
+        <Card
+          key={paragraph.paragraphNumber}
+          className={styles.paragraph}
+        >
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              flexWrap: "wrap",
+              alignItems: "center",
+            }}
+          >
+            <Text weight="semibold">
+              Đoạn {paragraph.paragraphNumber}
+            </Text>
+
+            <Badge
+              color={
+                paragraph.component === "unknown"
+                  ? "warning"
+                  : "informative"
+              }
+            >
+              {componentLabels[paragraph.component] ??
+                paragraph.component}
+            </Badge>
+
+            <Badge color={getConfidenceColor(paragraph.confidence)}>
+              {getConfidenceLabel(paragraph.confidence)}
+            </Badge>
+          </div>
+
+          <Text className={styles.paragraphText}>
+            {paragraph.text || "(Đoạn trống)"}
+          </Text>
+
+          <Text className={styles.resultLine}>
+            Lý do nhận diện: {paragraph.reason}
+          </Text>
+        </Card>
+      ))}
+
+      <div className={styles.notice}>
+        Bộ nhận diện hiện sử dụng các quy tắc và mẫu cấu trúc văn bản.
+        Mức độ tin cậy chỉ phản ánh khả năng nhận diện thành phần,
+        không phải kết luận về tính hợp lệ của văn bản.
+        Những đoạn chưa nhận diện sẽ được giữ nguyên để tránh
+        áp dụng nhầm quy tắc định dạng.
       </div>
     </div>
   );
@@ -645,6 +785,9 @@ const renderFormatResult = (result: FormatCheckResult) => {
               )}
 
               {formatResult && renderFormatResult(formatResult)}
+
+              {classificationResult &&
+                renderClassificationResult(classificationResult)}
 
               {readResult && renderDocumentResult(readResult)}
             </div>

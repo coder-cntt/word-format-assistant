@@ -13,13 +13,19 @@ export async function insertSpellingAnnotations(
   issues: DocumentSpellingIssue[]
 ): Promise<SpellingAnnotationResult> {
   try {
-    if (!Office.context.requirements.isSetSupported("WordApi", "1.8")) {
+    const supportsWordApi17 =
+      Office.context.requirements.isSetSupported("WordApi", "1.7");
+
+    const supportsWordApi18 =
+      Office.context.requirements.isSetSupported("WordApi", "1.8");
+
+    if (!supportsWordApi17) {
       return {
         success: false,
         annotationCount: 0,
-        message: "Word hiện tại chưa hỗ trợ WordApi 1.8.",
+        message: "Word hiện tại chưa hỗ trợ WordApi 1.7.",
       };
-    }
+  }
 
     return await Word.run(async (context) => {
       const paragraphs = context.document.body.paragraphs;
@@ -59,17 +65,24 @@ export async function insertSpellingAnnotations(
       for (const [paragraphIndex, paragraphIssues] of groupedIssues) {
         const paragraph = paragraphs.items[paragraphIndex];
 
-        const critiques: Word.Critique[] = paragraphIssues.map((issue) => ({
+      const critiques: Word.Critique[] = paragraphIssues.map((issue) => {
+        const critique: Word.Critique = {
           colorScheme: Word.CritiqueColorScheme.red,
           start: issue.start,
           length: issue.length,
-          popupOptions: {
+        };
+
+        if (supportsWordApi18) {
+          critique.popupOptions = {
             brandingTextResourceId: "KT09.Branding",
             titleResourceId: "KT09.PopupTitle",
             subtitleResourceId: "KT09.PopupSubtitle",
             suggestions: [issue.replacement],
-          },
-        }));
+          };
+        }
+
+        return critique;
+      });
 
         paragraph.insertAnnotations({ critiques });
         annotationCount += critiques.length;
@@ -77,11 +90,13 @@ export async function insertSpellingAnnotations(
 
       await context.sync();
 
-      return {
-        success: true,
-        annotationCount,
-        message: `Đã tạo ${annotationCount} đề xuất chính tả trong Word.`,
-      };
+    return {
+      success: true,
+      annotationCount,
+      message: supportsWordApi18
+        ? `Đã tạo ${annotationCount} đề xuất chính tả có popup.`
+        : `Đã tạo ${annotationCount} dấu đánh dấu. Word chưa hỗ trợ popup WordApi 1.8.`,
+    };
     });
   } catch (error) {
     return {

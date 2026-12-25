@@ -145,24 +145,15 @@ function paragraph(
   return `<p style="${styles}">${content}</p>`;
 }
 
+
 function renderHeader(
   components: TemplateComponent[],
   fields: Record<string, string>,
 ): string {
-  const managingOrganization = getFieldValue(
-    fields,
-    "managingOrganization",
-  );
-
-  const issuingOrganization = getFieldValue(
-    fields,
-    "issuingOrganization",
-  );
-
-  const organization = [
-    managingOrganization,
-    issuingOrganization,
-  ]
+  // Chỉ lấy các cơ quan được khai báo trong cấu hình phần đầu trang.
+  const organization = components
+    .filter((component) => component.type === "organization-header")
+    .map((component) => getFieldValue(fields, component.fieldId))
     .filter(Boolean)
     .map((value) => escapeHtml(value))
     .join("<br/>");
@@ -171,18 +162,52 @@ function renderHeader(
     (component) => component.type === "national-header",
   );
 
-  const number = getFieldValue(fields, "documentNumber");
-  const symbol = getFieldValue(fields, "documentSymbol");
-  const place = getFieldValue(fields, "place");
-  const issueDate = getFieldValue(fields, "issueDate");
-
-  const dateText = issueDate
-    ? formatVietnameseDate(issueDate)
-    : "";
-
   const nationalText = escapeHtml(
     nationalHeader?.defaultText ?? "",
   ).replace(/\n/g, "<br/>");
+
+  // Chỉ văn bản chính có các thành phần số văn bản và ngày ban hành.
+  const hasDocumentMetadata = components.some(
+    (component) =>
+      component.type === "document-number" ||
+      component.type === "document-location-date",
+  );
+
+  let metadataHtml = "";
+
+  if (hasDocumentMetadata) {
+    const number = getFieldValue(fields, "documentNumber");
+    const symbol = getFieldValue(fields, "documentSymbol");
+    const place = getFieldValue(fields, "place");
+    const issueDate = getFieldValue(fields, "issueDate");
+
+    const dateText = issueDate
+      ? formatVietnameseDate(issueDate)
+      : "";
+
+    metadataHtml = `
+      <tr>
+        <td style="text-align:center;vertical-align:top">
+          ${paragraph(
+            [number, symbol]
+              .filter(Boolean)
+              .map(escapeHtml)
+              .join(" - "),
+          )}
+        </td>
+        <td style="text-align:center;vertical-align:top">
+          ${paragraph(
+            [place, dateText]
+              .filter(Boolean)
+              .map(escapeHtml)
+              .join(", "),
+            undefined,
+            "font-style:italic",
+          )}
+        </td>
+      </tr>
+    `;
+  }
 
   return `
     <table style="width:100%;border-collapse:collapse">
@@ -194,20 +219,7 @@ function renderHeader(
           ${paragraph(nationalText, undefined, "font-weight:bold")}
         </td>
       </tr>
-      <tr>
-        <td style="text-align:center;vertical-align:top">
-          ${paragraph(
-            [number, symbol].filter(Boolean).map(escapeHtml).join(" - "),
-          )}
-        </td>
-        <td style="text-align:center;vertical-align:top">
-          ${paragraph(
-            [place, dateText].filter(Boolean).map(escapeHtml).join(", "),
-            undefined,
-            "font-style:italic",
-          )}
-        </td>
-      </tr>
+      ${metadataHtml}
     </table>
     <p>&nbsp;</p>
   `;
@@ -225,6 +237,43 @@ function formatVietnameseDate(value: string): string {
   return `ngày ${Number(day)} tháng ${Number(month)} năm ${year}`;
 }
 
+function buildAttachmentReference(
+  fields: Record<string, string>,
+  defaultText: string,
+): string {
+  // Nếu cấu hình đã có nội dung riêng, không tự ghi đè.
+  if (!defaultText.includes("...")) {
+    return defaultText;
+  }
+
+  const number = getFieldValue(fields, "documentNumber");
+  const symbol = getFieldValue(fields, "documentSymbol");
+  const issueDate = getFieldValue(fields, "issueDate");
+  const issuingOrganization = getFieldValue(
+    fields,
+    "issuingOrganization",
+  );
+
+  // Tránh ghép ký hiệu hai lần nếu số văn bản đã chứa dấu "/".
+  const fullDocumentNumber = number.includes("/")
+    ? number
+    : [number, symbol].filter(Boolean).join("/");
+
+  const dateText = issueDate
+    ? formatVietnameseDate(issueDate)
+    : "";
+
+  if (!fullDocumentNumber || !dateText || !issuingOrganization) {
+    return defaultText;
+  }
+
+  return `(Kèm theo Quyết định số ${escapeHtml(
+    fullDocumentNumber,
+  )} ${escapeHtml(dateText)} của ${escapeHtml(
+    issuingOrganization,
+  )})`;
+}
+
 function renderContentNode(
   node: BuiltDocumentBlock | DocumentContentNode,
 ): string {
@@ -236,39 +285,96 @@ function renderContentNode(
     .map((child) => renderContentNode(child))
     .join("");
 
+  const bodyLayout: TemplateComponentLayout = {
+    alignment: "justify",
+    fontName: "Times New Roman",
+    fontSize: 13,
+    firstLineIndent: 28.35,
+    spaceAfter: 6,
+  };
+
   let heading = "";
+  let headingLayout: TemplateComponentLayout | undefined;
+  let headingBold = false;
 
   switch (node.type) {
     case "part":
       heading = `PHẦN ${number}${number ? ". " : ""}${escapeHtml(title)}`;
+      headingLayout = {
+        alignment: "center",
+        bold: true,
+        fontName: "Times New Roman",
+        fontSize: 14,
+        spaceBefore: 6,
+        spaceAfter: 6,
+      };
       break;
 
     case "chapter":
       heading = `CHƯƠNG ${number}${number ? ". " : ""}${escapeHtml(title)}`;
+      headingLayout = {
+        alignment: "center",
+        bold: true,
+        fontName: "Times New Roman",
+        fontSize: 14,
+        spaceBefore: 6,
+        spaceAfter: 6,
+      };
       break;
 
     case "section":
       heading = `MỤC ${number}${number ? ". " : ""}${escapeHtml(title)}`;
+      headingLayout = {
+        alignment: "center",
+        bold: true,
+        fontName: "Times New Roman",
+        fontSize: 14,
+        spaceBefore: 6,
+        spaceAfter: 6,
+      };
       break;
 
     case "article":
       heading = `Điều ${number}${number ? ". " : ""}${escapeHtml(title)}`;
+      headingLayout = bodyLayout;
+      headingBold = true;
       break;
 
     case "clause":
       heading = `${number ? `${escapeHtml(number)}. ` : ""}${escapeHtml(title)}`;
+      headingLayout = bodyLayout;
+      headingBold = Boolean(title);
       break;
 
     case "point":
       heading = `${number ? `${escapeHtml(number)}) ` : ""}${escapeHtml(title)}`;
+      headingLayout = bodyLayout;
       break;
 
     case "paragraph":
-      return paragraph(escapeHtml(content));
+      return content
+        ? paragraph(escapeHtml(content), bodyLayout)
+        : "";
 
     default:
       return "";
   }
+
+  const headingHtml = heading
+    ? paragraph(
+        headingBold
+          ? `<strong>${heading}</strong>`
+          : heading,
+        headingLayout,
+      )
+    : "";
+
+  const contentHtml = content
+    ? paragraph(escapeHtml(content), bodyLayout)
+    : "";
+
+  return headingHtml + contentHtml + children;
+}
 
   const headingHtml = heading
     ? paragraph(
@@ -372,9 +478,30 @@ function renderComponent(
     case "document-body":
       return body.map(renderContentNode).join("");
 
-    case "attachment-reference":
-      return paragraph(escapeHtml(text));
+    case "attachment-reference": {
+        const reference = buildAttachmentReference(
+            fields,
+            component.defaultText ?? "",
+        );
 
+        const referenceHtml = paragraph(
+            escapeHtml(reference),
+            component.layout,
+        );
+
+        const separatorHtml = paragraph(
+            "------------------",
+            {
+            alignment: "center",
+            fontName: "Times New Roman",
+            fontSize: 12,
+            spaceBefore: 0,
+            spaceAfter: 12,
+            },
+        );
+
+        return `${referenceHtml}${separatorHtml}`;
+        }
     case "recipient-list": {
       if (!value) {
         return "";

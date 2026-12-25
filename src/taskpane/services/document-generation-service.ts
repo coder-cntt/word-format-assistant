@@ -1,13 +1,13 @@
 
 /* global Word */
-
+import { applyDocumentPageNumbering } from "./document-page-numbering";
 import type { BuiltDocumentContent } from "./document-content-builder";
 import { applyDocumentPageSetup } from "./document-page-setup";
 import { writeGeneratedDocument } from "./document-writer";
 
 export interface DocumentGenerationResult {
   success: boolean;
-  stage: "precheck" | "page-setup" | "writing" | "completed";
+  stage: "precheck" | "page-setup" | "page-numbering" | "writing" | "completed";
   message: string;
 }
 
@@ -66,6 +66,15 @@ export async function generateDocument(
       };
     }
 
+    const pageNumbering = await applyDocumentPageNumbering();
+
+    if (!pageNumbering.success) {
+    return {
+        success: false,
+        stage: "page-numbering",
+        message: pageNumbering.message,
+    };
+    }
     // Bước 3: Ghi nội dung vào Word.
     const writeResult = await writeGeneratedDocument(document, {
     allowAppend: options.allowAppend ?? false,

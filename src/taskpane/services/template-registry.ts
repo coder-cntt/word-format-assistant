@@ -126,24 +126,10 @@ const commonFields: TemplateField[] = [
 
 const resolutionFields: TemplateField[] = [
   ...commonFields,
-  {
-    id: "resolutionContent",
-    label: "Nội dung nghị quyết",
-    type: "multiline",
-    placeholder: "Nhập nội dung nghị quyết hoặc xây dựng theo từng điều, khoản, điểm",
-    validation: { required: true },
-  },
 ];
 
 const directDecisionFields: TemplateField[] = [
   ...commonFields,
-  {
-    id: "decisionContent",
-    label: "Nội dung quyết định",
-    type: "multiline",
-    placeholder: "Nhập nội dung quyết định hoặc xây dựng theo từng điều, khoản, điểm",
-    validation: { required: true },
-  },
 ];
 
 const indirectDecisionFields: TemplateField[] = [
@@ -160,13 +146,6 @@ const indirectDecisionFields: TemplateField[] = [
     label: "Tên văn bản ban hành kèm theo",
     type: "multiline",
     placeholder: "Nhập tên hoặc trích yếu văn bản kèm theo",
-    validation: { required: true },
-  },
-  {
-    id: "attachmentContent",
-    label: "Nội dung văn bản kèm theo",
-    type: "multiline",
-    placeholder: "Nhập nội dung văn bản được ban hành hoặc phê duyệt kèm theo",
     validation: { required: true },
   },
 ];
@@ -355,7 +334,9 @@ function createStructuredBody(
   };
 }
 
-function createLegalBasisComponent(): TemplateComponent {
+function createLegalBasisComponent(
+  includeProposal: boolean
+): TemplateComponent {
   return {
     id: "legal-basis",
     type: "legal-basis",
@@ -365,16 +346,20 @@ function createLegalBasisComponent(): TemplateComponent {
     required: true,
     repeatable: true,
     editable: true,
-    children: [
-      {
-        id: "proposal",
-        type: "custom-text",
-        label: "Theo đề nghị của",
-        order: 99,
-        fieldId: "proposal",
-        editable: true,
-      },
-    ],
+    ...(includeProposal
+      ? {
+          children: [
+            {
+              id: "proposal",
+              type: "custom-text" as const,
+              label: "Theo đề nghị của",
+              order: 99,
+              fieldId: "proposal",
+              editable: true,
+            },
+          ],
+        }
+      : {}),
   };
 }
 
@@ -390,11 +375,13 @@ function createAuthorityComponent(): TemplateComponent {
   };
 }
 
-function createCommonComponents(): TemplateComponent[] {
+function createCommonComponents(
+  includeProposal: boolean
+): TemplateComponent[] {
   return [
     ...createHeaderComponents(),
     createAuthorityComponent(),
-    createLegalBasisComponent(),
+    createLegalBasisComponent(includeProposal),
     ...createFooterComponents(),
   ];
 }
@@ -414,7 +401,7 @@ const resolutionTemplate: DocumentTemplate = {
   version: 1,
   fields: resolutionFields,
   components: [
-    ...createCommonComponents(),
+    ...createCommonComponents(false),
     {
       id: "document-title",
       type: "document-title",
@@ -445,15 +432,6 @@ const resolutionTemplate: DocumentTemplate = {
       editable: false,
       layout: { alignment: "center", bold: true },
     },
-    createStructuredBody("resolution-body", "Nội dung nghị quyết"),
-    {
-      id: "resolution-content",
-      type: "custom-text",
-      label: "Nội dung nghị quyết nhập nhanh",
-      order: 51,
-      fieldId: "resolutionContent",
-      editable: true,
-    },
   ],
   pageLayout: { ...commonPageLayout },
   enabled: true,
@@ -474,7 +452,7 @@ const directDecisionTemplate: DocumentTemplate = {
   version: 1,
   fields: directDecisionFields,
   components: [
-    ...createCommonComponents(),
+    ...createCommonComponents(true),
     {
       id: "document-title",
       type: "document-title",
@@ -507,14 +485,6 @@ const directDecisionTemplate: DocumentTemplate = {
       layout: { alignment: "center", bold: true },
     },
     createStructuredBody("decision-body", "Nội dung quyết định"),
-    {
-      id: "decision-content",
-      type: "custom-text",
-      label: "Nội dung quyết định nhập nhanh",
-      order: 51,
-      fieldId: "decisionContent",
-      editable: true,
-    },
   ],
   pageLayout: { ...commonPageLayout },
   enabled: true,
@@ -536,7 +506,7 @@ const indirectDecisionTemplate: DocumentTemplate = {
   version: 1,
   fields: indirectDecisionFields,
   components: [
-    ...createCommonComponents(),
+    ...createCommonComponents(true),
     {
       id: "document-title",
       type: "document-title",
@@ -567,16 +537,6 @@ const indirectDecisionTemplate: DocumentTemplate = {
       required: true,
       editable: false,
       layout: { alignment: "center", bold: true },
-    },
-    {
-      id: "decision-attachment-reference",
-      type: "attachment-reference",
-      label: "Điều khoản ban hành hoặc phê duyệt văn bản kèm theo",
-      order: 50,
-      defaultText:
-        "Ban hành (Phê duyệt) kèm theo Quyết định này văn bản được nêu tại trích yếu.",
-      required: true,
-      editable: true,
     },
     createStructuredBody("decision-body", "Các điều khoản của quyết định"),
   ],

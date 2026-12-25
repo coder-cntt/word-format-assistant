@@ -80,7 +80,7 @@ function validateField(
   const text = toText(value);
   const validation = field.validation;
 
-  const required = field.required || validation?.required;
+  const required = validation?.required;
 
   if (required && !text) {
     issues.push(
@@ -191,14 +191,15 @@ export function validateTemplateInput(
 ): TemplateValidationResult {
   const template = getDocumentTemplate(templateId);
 
-  if (!template) {
+  if (!template || !template.enabled) {
     return {
       valid: false,
       issues: [
-        createIssue(
-          "template",
-          "Không tìm thấy mẫu văn bản hoặc mẫu đã bị vô hiệu hóa."
-        ),
+        {
+          fieldId: "template",
+          message: "Không tìm thấy mẫu văn bản hoặc mẫu đã bị vô hiệu hóa.",
+          severity: "error",
+        },
       ],
     };
   }

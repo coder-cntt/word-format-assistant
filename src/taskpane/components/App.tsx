@@ -136,6 +136,7 @@ const App: React.FC<AppProps> = ({ title, commandId }) => {
   const [formatResult, setFormatResult] = React.useState<FormatCheckResult | null>(null);
   const [formatError, setFormatError] = React.useState<string | null>(null);  
   const [classificationResult, setClassificationResult] = React.useState<DocumentClassificationResult | null>(null);
+  const [formatDebugText, setFormatDebugText] = React.useState<string | null>(null);
   const [isCheckingSpelling, setIsCheckingSpelling] = React.useState(false);
   const [spellingResult, setSpellingResult] = React.useState<DocumentSpellingResult | null>(null);
   const [spellingError, setSpellingError] = React.useState<string | null>(null);
@@ -171,6 +172,7 @@ const handleCheckFormat = async () => {
   setFormatResult(null);
   setFormatError(null);
   setClassificationResult(null);
+  setFormatDebugText(null);
 
   try {
     // 1. Đọc dữ liệu định dạng và nội dung từ tài liệu Word.
@@ -191,6 +193,35 @@ const handleCheckFormat = async () => {
     );
 
     const debugParagraphNumbers = new Set([1, 2, 107]);
+
+    const debugData = {
+      lineSnapshots: (result.model.lineSnapshots ?? [])
+        .filter((line) =>
+          debugParagraphNumbers.has(line.paragraphNumber)
+        )
+        .map((line) => ({
+          paragraphNumber: line.paragraphNumber,
+          lineIndex: line.lineIndex,
+          text: line.text,
+          fontSizePt: line.fontSizePt,
+          bold: line.bold,
+          italic: line.italic,
+        })),
+
+      classifiedLines: classification.paragraphs
+        .filter((line) =>
+          debugParagraphNumbers.has(line.paragraphNumber)
+        )
+        .map((line) => ({
+          paragraphNumber: line.paragraphNumber,
+          lineIndex: line.lineIndex,
+          text: line.text,
+          component: line.component,
+          confidence: line.confidence,
+        })),
+    };
+
+    setFormatDebugText(JSON.stringify(debugData, null, 2));
 
     console.log("[KT04 DEBUG]", {
       lineSnapshots: (result.model.lineSnapshots ?? [])
@@ -869,6 +900,49 @@ const renderClassificationResult = (
               )}
 
               {formatResult && renderFormatResult(formatResult)}
+
+              {formatDebugText && (
+              <details
+                open
+                style={{
+                  marginTop: "12px",
+                  padding: "10px",
+                  border: "1px solid #D0D0D0",
+                  borderRadius: "6px",
+                }}
+              >
+                <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+                  Dữ liệu kỹ thuật KT04 (đoạn 1, 2, 107)
+                </summary>
+
+                <pre
+                  style={{
+                    marginTop: "10px",
+                    padding: "10px",
+                    background: "#F5F5F5",
+                    fontSize: "11px",
+                    whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
+                    maxHeight: "420px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {formatDebugText}
+                </pre>
+
+                <Button
+                  appearance="secondary"
+                  size="small"
+                  onClick={() => {
+                    if (formatDebugText) {
+                      void navigator.clipboard.writeText(formatDebugText);
+                    }
+                  }}
+                >
+                  Sao chép dữ liệu
+                </Button>
+              </details>
+            )}
 
               {classificationResult &&
                 renderClassificationResult(classificationResult)}

@@ -67,14 +67,23 @@ export async function generateDocument(
     }
 
     // Bước 3: Ghi nội dung vào Word.
-    await writeGeneratedDocument(document, {
-      allowAppend: options.allowAppend ?? false,
+    const writeResult = await writeGeneratedDocument(document, {
+    allowAppend: options.allowAppend ?? false,
     });
 
+    // Không báo thành công nếu Word không ghi được nội dung.
+    if (!writeResult.success) {
     return {
-      success: true,
-      stage: "completed",
-      message: "Đã tạo văn bản thành công.",
+        success: false,
+        stage: "writing",
+        message: writeResult.message,
+    };
+    }
+
+    return {
+    success: true,
+    stage: "completed",
+    message: writeResult.message,
     };
   } catch (error) {
     return {
